@@ -14,9 +14,6 @@ function translateAuthError(message: string) {
   if (normalized.includes("email not confirmed")) {
     return "Confirme o e-mail antes de entrar.";
   }
-  if (normalized.includes("user already registered")) {
-    return "Este e-mail já está cadastrado.";
-  }
   if (normalized.includes("password")) {
     return "A senha não atende aos requisitos mínimos.";
   }
@@ -27,7 +24,6 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = safeInternalPath(searchParams.get("next"));
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -39,31 +35,6 @@ export default function LoginPage() {
     setMessage(null);
 
     const supabase = createClient();
-
-    if (mode === "signup") {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
-        },
-      });
-      setPending(false);
-      if (error) {
-        setMessage(translateAuthError(error.message));
-        return;
-      }
-      if (data.session) {
-        router.replace(nextPath);
-        router.refresh();
-        return;
-      }
-      setMessage(
-        "Conta criada. Se a confirmação de e-mail estiver ativa, abra o link enviado para concluir o acesso.",
-      );
-      return;
-    }
-
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setPending(false);
     if (error) {
@@ -89,23 +60,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="mb-5 grid grid-cols-2 rounded-lg bg-[var(--panel)] p-1">
-          <button
-            type="button"
-            className={`rounded-md px-3 py-2 text-sm ${mode === "signin" ? "bg-white font-medium shadow-sm" : "text-[var(--muted)]"}`}
-            onClick={() => setMode("signin")}
-          >
-            Entrar
-          </button>
-          <button
-            type="button"
-            className={`rounded-md px-3 py-2 text-sm ${mode === "signup" ? "bg-white font-medium shadow-sm" : "text-[var(--muted)]"}`}
-            onClick={() => setMode("signup")}
-          >
-            Criar conta
-          </button>
-        </div>
-
         <form className="space-y-4" onSubmit={onSubmit}>
           <Field label="E-mail">
             <Input
@@ -119,7 +73,7 @@ export default function LoginPage() {
           <Field label="Senha">
             <Input
               type="password"
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              autoComplete="current-password"
               required
               minLength={6}
               value={password}
@@ -128,11 +82,7 @@ export default function LoginPage() {
           </Field>
           {message ? <p className="text-sm text-[var(--ink)]">{message}</p> : null}
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending
-              ? "Aguarde…"
-              : mode === "signup"
-                ? "Criar conta"
-                : "Entrar"}
+            {pending ? "Aguarde…" : "Entrar"}
           </Button>
         </form>
       </div>

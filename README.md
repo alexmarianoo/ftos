@@ -16,7 +16,7 @@ A interface executiva está em português do Brasil. Unidades de mercado seguem 
 
 | Rota | Função |
 | --- | --- |
-| `/login` | Entrar ou criar conta com e-mail e senha |
+| `/login` | Entrar com e-mail e senha de uma conta já criada no Supabase Auth |
 | `/` | Mapa interativo dos EUA, com atalho para DFW / Texas |
 | `/terrenos` | Pipeline de `land_listings` |
 | `/quadras` | Inventário de `tennis_facilities` |
