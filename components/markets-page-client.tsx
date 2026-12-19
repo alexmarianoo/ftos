@@ -28,10 +28,10 @@ export function MarketsPageClient() {
   }, []);
 
   if (error) {
-    return <p className="text-sm text-red-700">{error}</p>;
+    return <p className="text-sm text-error-fg">{error}</p>;
   }
   if (!markets) {
-    return <p className="text-sm text-[var(--muted)]">Loading markets…</p>;
+    return <p className="text-sm text-muted-foreground">Loading markets…</p>;
   }
   return <MarketsTable markets={markets} />;
 }

@@ -60,7 +60,7 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 md:grid-cols-3">
+      <div className="grid gap-3 rounded-[var(--radius-card)] border border-border bg-card p-4 md:grid-cols-3">
         <Field label="City">
           <Input
             value={query}
@@ -99,9 +99,9 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
         </Field>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
+      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
+          <thead className="text-xs font-medium text-muted-foreground">
             <tr>
               <th className="px-3 py-3">#</th>
               <th className="px-3 py-3">City</th>
@@ -119,13 +119,13 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
               const score = scoreOf(row);
               const rank = (currentPage - 1) * TABLE_PAGE_SIZE + index + 1;
               return (
-                <tr key={row.id} className="border-t border-[var(--line)]">
-                  <td className="px-3 py-3 text-[var(--muted)]">{rank}</td>
+                <tr key={row.id} className="border-t border-border">
+                  <td className="px-3 py-3 tabular-nums text-muted-foreground">{rank}</td>
                   <td className="px-3 py-3">
                     <p className="font-medium">
                       {row.name}, {row.state_code}
                     </p>
-                    <p className="text-xs text-[var(--muted)]">
+                    <p className="text-xs text-muted-foreground">
                       {row.county_name ?? "—"}
                     </p>
                   </td>
@@ -135,7 +135,7 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
                   <td className="px-3 py-3">{formatNumber(score?.total_facilities)}</td>
                   <td className="px-3 py-3">{formatNumber(score?.total_courts)}</td>
                   <td className="px-3 py-3">{formatNumber(score?.people_per_court, 1)}</td>
-                  <td className="px-3 py-3 font-semibold text-[var(--court)]">
+                  <td className="px-3 py-3 font-semibold tabular-nums text-foreground">
                     {formatNumber(score?.opportunity_score, 2)}
                   </td>
                 </tr>

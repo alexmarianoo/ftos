@@ -1,11 +1,11 @@
-import { EmptyState, Badge } from "@/components/ui";
+import { EmptyState, Badge, type BadgeTone } from "@/components/ui";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { AgentRun } from "@/lib/types";
 
-const STATUS_COLORS: Record<string, string> = {
-  running: "#c9842a",
-  completed: "#1f8a4c",
-  failed: "#b42318",
+const STATUS_TONES: Record<string, BadgeTone> = {
+  running: "warning",
+  completed: "success",
+  failed: "error",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -26,9 +26,9 @@ export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
+    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
       <table className="min-w-full text-left text-sm">
-        <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
+        <thead className="text-xs font-medium text-muted-foreground">
           <tr>
             <th className="px-3 py-3">Agent</th>
             <th className="px-3 py-3">Type</th>
@@ -43,12 +43,12 @@ export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
         </thead>
         <tbody>
           {runs.map((run) => (
-            <tr key={run.id} className="border-t border-[var(--line)] align-top">
+            <tr key={run.id} className="border-t border-border align-top">
               <td className="px-3 py-3 font-medium">{run.agent_name}</td>
               <td className="px-3 py-3">{run.run_type}</td>
               <td className="px-3 py-3">{run.region ?? "—"}</td>
               <td className="px-3 py-3">
-                <Badge color={STATUS_COLORS[run.status] ?? "#334155"}>
+                <Badge tone={STATUS_TONES[run.status] ?? "neutral"}>
                   {STATUS_LABELS[run.status] ?? run.status}
                 </Badge>
               </td>
@@ -56,7 +56,7 @@ export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
               <td className="px-3 py-3">{formatNumber(run.items_upserted)}</td>
               <td className="px-3 py-3 text-xs">{formatDateTime(run.started_at)}</td>
               <td className="px-3 py-3 text-xs">{formatDateTime(run.finished_at)}</td>
-              <td className="px-3 py-3 text-xs text-[var(--muted)]">
+              <td className="px-3 py-3 text-xs text-muted-foreground">
                 {run.summary ?? "—"}
               </td>
             </tr>

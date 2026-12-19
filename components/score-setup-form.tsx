@@ -115,21 +115,21 @@ export function ScoreSetupForm({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-[var(--line)] bg-white p-5">
+      <section className="rounded-[var(--radius-card)] border border-border bg-card p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[var(--ink)]">
+            <h2 className="text-base font-semibold text-foreground">
               Component weights
             </h2>
-            <p className="text-sm text-[var(--muted)]">
+            <p className="text-sm text-muted-foreground">
               These four weights must add up to 100%.
             </p>
           </div>
           <div
             className={`rounded-full px-3 py-1 text-sm font-medium ${
               weightsValid
-                ? "bg-emerald-50 text-emerald-800"
-                : "bg-amber-50 text-amber-800"
+                ? "bg-success-bg text-success-fg"
+                : "bg-warning-bg text-warning-fg"
             }`}
           >
             Total: {formatPercent(total, 2)}
@@ -168,11 +168,11 @@ export function ScoreSetupForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[var(--line)] bg-white p-5">
-        <h2 className="text-base font-semibold text-[var(--ink)]">
+      <section className="rounded-[var(--radius-card)] border border-border bg-card p-5">
+        <h2 className="text-base font-semibold text-foreground">
           Income mix
         </h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <p className="mt-1 text-sm text-muted-foreground">
           Median household income share is the remainder after per capita income.
         </p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -190,11 +190,11 @@ export function ScoreSetupForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[var(--line)] bg-white p-5">
-        <h2 className="text-base font-semibold text-[var(--ink)]">
+      <section className="rounded-[var(--radius-card)] border border-border bg-card p-5">
+        <h2 className="text-base font-semibold text-foreground">
           Court supply / underserved
         </h2>
-        <label className="mt-4 flex items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
+            <label className="mt-4 flex items-start gap-3 rounded-[var(--radius-card)] border border-border bg-muted p-4">
           <input
             type="checkbox"
             className="mt-1"
@@ -202,10 +202,10 @@ export function ScoreSetupForm({
             onChange={(event) => update("includeOsmCourts", event.target.checked)}
           />
           <span>
-            <span className="block text-sm font-medium text-[var(--ink)]">
+            <span className="block text-sm font-medium text-foreground">
               Include OpenStreetMap (OSM) courts in score calculation
             </span>
-            <span className="mt-1 block text-sm text-[var(--muted)]">
+            <span className="mt-1 block text-sm text-muted-foreground">
               When this is off, court supply (total courts, people per court,
               and the Underserved score) uses USTA courts only. When it is on,
               the score uses deduplicated USTA + OSM courts.
@@ -214,8 +214,8 @@ export function ScoreSetupForm({
         </label>
       </section>
 
-      <section className="rounded-2xl border border-[var(--line)] bg-white p-5">
-        <h2 className="text-base font-semibold text-[var(--ink)]">
+      <section className="rounded-[var(--radius-card)] border border-border bg-card p-5">
+        <h2 className="text-base font-semibold text-foreground">
           Eligibility and scaling
         </h2>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -253,17 +253,17 @@ export function ScoreSetupForm({
           </Field>
         </div>
         {!capValid ? (
-          <p className="mt-3 text-sm text-red-700">
+          <p className="mt-3 text-sm text-error-fg">
             Population saturation cap must be greater than minimum population.
           </p>
         ) : null}
       </section>
 
-      <section className="rounded-2xl border border-[var(--line)] bg-white p-5">
-        <h2 className="text-base font-semibold text-[var(--ink)]">
+      <section className="rounded-[var(--radius-card)] border border-border bg-card p-5">
+        <h2 className="text-base font-semibold text-foreground">
           How the score works
         </h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[var(--ink)]">
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-foreground">
           <li>
             Cities below the minimum population, or missing per capita income,
             are ineligible and receive no opportunity score.
@@ -294,7 +294,7 @@ export function ScoreSetupForm({
             {formatPercent(form.landListingsWeight, 2)}.
           </li>
         </ul>
-        <p className="mt-3 text-xs text-[var(--muted)]">
+        <p className="mt-3 text-xs text-muted-foreground">
           Last saved {formatDateTime(savedAt)}. Defaults are income{" "}
           {formatPercent(45)}, underserved {formatPercent(30)}, population{" "}
           {formatPercent(25)}, land listings {formatPercent(0)}, per capita
@@ -304,9 +304,13 @@ export function ScoreSetupForm({
         </p>
       </section>
 
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? (
+        <p className="text-sm text-error-fg" role="alert">
+          {error}
+        </p>
+      ) : null}
       {message ? (
-        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <p className="text-sm text-success-fg" role="status" aria-live="polite">
           {message}
         </p>
       ) : null}

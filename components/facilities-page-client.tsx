@@ -30,10 +30,10 @@ export function FacilitiesPageClient() {
   }, []);
 
   if (error) {
-    return <p className="text-sm text-red-700">{error}</p>;
+    return <p className="text-sm text-error-fg">{error}</p>;
   }
   if (!facilities) {
-    return <p className="text-sm text-[var(--muted)]">Loading tennis courts…</p>;
+    return <p className="text-sm text-muted-foreground">Loading tennis courts…</p>;
   }
   return <FacilitiesTable facilities={facilities} />;
 }

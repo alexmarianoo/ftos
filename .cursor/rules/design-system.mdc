@@ -1,0 +1,5 @@
+---
+alwaysApply: true
+---
+
+Before any UI change in Fast Tennis OS, read `DESIGN_SYSTEM.md` in full and follow its tokens, components, and rules. Do not invent a parallel visual system. Preserve routes, data, permissions, APIs, and business rules.

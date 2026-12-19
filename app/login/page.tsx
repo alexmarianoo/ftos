@@ -46,15 +46,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--navy)] px-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-[var(--radius-card)] border border-border bg-card p-8">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--court)] font-semibold text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] bg-primary text-sm font-semibold text-primary-foreground">
             FT
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-[var(--ink)]">Fast Tennis OS</h1>
-            <p className="text-sm text-[var(--muted)]">
+            <h1 className="text-xl font-semibold text-foreground">Fast Tennis OS</h1>
+            <p className="text-sm text-muted-foreground">
               Internal access · Fast Tennis USA
             </p>
           </div>
@@ -80,7 +80,11 @@ export default function LoginPage() {
               onChange={(event) => setPassword(event.target.value)}
             />
           </Field>
-          {message ? <p className="text-sm text-[var(--ink)]">{message}</p> : null}
+          {message ? (
+            <p className="text-sm text-error-fg" role="alert">
+              {message}
+            </p>
+          ) : null}
           <Button type="submit" className="w-full" disabled={pending}>
             {pending ? "Please wait…" : "Sign in"}
           </Button>

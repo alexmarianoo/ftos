@@ -21,7 +21,7 @@ export function TablePager({
   const end = Math.min(page * pageSize, total);
 
   return (
-    <div className="flex flex-col gap-3 border-t border-[var(--line)] px-3 py-3 text-sm text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t border-border px-3 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
       <p>
         Showing {formatNumber(start)}–{formatNumber(end)} of {formatNumber(total)}
       </p>

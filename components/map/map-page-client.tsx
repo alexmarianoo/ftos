@@ -17,7 +17,7 @@ type CourtSourceFilter = "all" | "usta" | "osm";
 const MapCanvas = dynamic(() => import("@/components/map/map-canvas"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center text-sm text-[var(--muted)]">
+    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
       Loading map…
     </div>
   ),
@@ -116,18 +116,18 @@ export function MapPageClient() {
   }, [cities, state, city, minIncome]);
 
   if (loadError) {
-    return <p className="text-sm text-red-700">{loadError}</p>;
+    return <p className="text-sm text-error-fg">{loadError}</p>;
   }
   if (loading) {
-    return <p className="text-sm text-[var(--muted)]">Loading map data…</p>;
+    return <p className="text-sm text-muted-foreground">Loading map data…</p>;
   }
 
   return (
     <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
-      <aside className="space-y-4 rounded-2xl border border-[var(--line)] bg-white p-4">
+      <aside className="space-y-4 rounded-[var(--radius-card)] border border-border bg-card p-4">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--ink)]">Filters</h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">
+          <h2 className="text-sm font-semibold text-foreground">Filters</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
             Combine state, income, and price to find the next site.
           </p>
         </div>
@@ -177,8 +177,8 @@ export function MapPageClient() {
           </Select>
         </Field>
 
-        <div className="space-y-2 border-t border-[var(--line)] pt-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
+        <div className="space-y-2 border-t border-border pt-4">
+          <p className="text-xs font-medium text-muted-foreground">
             Layers
           </p>
           <label className="flex items-center gap-2 text-sm">
@@ -189,7 +189,7 @@ export function MapPageClient() {
             />
             Tennis Courts
           </label>
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-[var(--panel)] p-1">
+          <div className="grid grid-cols-3 gap-1 rounded-[var(--radius-control)] bg-muted p-1">
             {(
               [
                 ["all", "All Sources"],
@@ -202,8 +202,8 @@ export function MapPageClient() {
                 type="button"
                 className={`rounded-md px-2 py-1.5 text-xs ${
                   facilitySource === value
-                    ? "bg-white font-medium shadow-sm"
-                    : "text-[var(--muted)]"
+                    ? "bg-card font-medium text-foreground"
+                    : "text-muted-foreground"
                 }`}
                 onClick={() => setFacilitySource(value)}
               >
@@ -241,7 +241,7 @@ export function MapPageClient() {
           </Button>
         </div>
 
-        <div className="space-y-1 text-xs text-[var(--muted)]">
+        <div className="space-y-1 text-xs text-muted-foreground">
           <p>Visible courts: {formatNumber(filteredFacilities.length)}</p>
           <p>USTA courts: {formatNumber(visibleUstaCount)}</p>
           <p>OSM courts: {formatNumber(visibleOsmCount)}</p>
@@ -250,7 +250,7 @@ export function MapPageClient() {
         </div>
       </aside>
 
-      <div className="h-[70vh] overflow-hidden rounded-2xl border border-[var(--line)] bg-white">
+      <div className="h-[70vh] overflow-hidden rounded-[var(--radius-card)] border border-border bg-card">
         <MapCanvas
           facilities={filteredFacilities}
           listings={filteredListings}

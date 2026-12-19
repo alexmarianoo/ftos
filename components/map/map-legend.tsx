@@ -24,8 +24,8 @@ export function MapLegend({
   if (!showFacilities && !showListings && !showCities) return null;
 
   return (
-    <div className="pointer-events-none absolute bottom-4 left-4 z-[500] rounded-xl border border-[var(--line)] bg-white/95 p-3 text-xs text-[var(--ink)] shadow-lg">
-      <p className="mb-2 font-semibold uppercase tracking-wide text-[var(--muted)]">
+    <div className="pointer-events-none absolute bottom-4 left-4 z-[500] rounded-[var(--radius-card)] border border-border bg-card p-3 text-xs text-foreground">
+      <p className="mb-2 font-medium text-muted-foreground">
         Legend
       </p>
       <ul className="space-y-1.5">

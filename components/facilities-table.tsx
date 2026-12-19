@@ -8,7 +8,6 @@ import {
   FACILITY_SOURCE_LABELS,
   FACILITY_SOURCES,
   US_STATES,
-  facilityColor,
 } from "@/lib/constants";
 import { formatNumber, safeHttpUrl, toNumber } from "@/lib/format";
 import type { FacilitySource, FacilityTableRow } from "@/lib/types";
@@ -40,7 +39,7 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 md:grid-cols-4">
+      <div className="grid gap-3 rounded-[var(--radius-card)] border border-border bg-card p-4 md:grid-cols-4">
         <Field label="Search">
           <Input
             value={query}
@@ -91,7 +90,7 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
       </div>
 
       {message ? (
-        <p className="rounded-lg bg-[var(--panel)] px-3 py-2 text-sm">{message}</p>
+        <p className="text-sm text-muted-foreground">{message}</p>
       ) : null}
 
       {facilities.length === 0 ? (
@@ -101,9 +100,9 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
           hint="Run the Census/USTA/OSM sync agents or scripts. Each run should record a row in agent_runs via POST /api/ingest/runs. You can also add a facility manually."
         />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
+        <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
+            <thead className="text-xs font-medium text-muted-foreground">
               <tr>
                 <th className="px-3 py-3">Facility</th>
                 <th className="px-3 py-3">Source</th>
@@ -119,10 +118,10 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
               {paged.map((facility) => {
                 const href = safeHttpUrl(facility.website);
                 return (
-                  <tr key={facility.id} className="border-t border-[var(--line)]">
+                  <tr key={facility.id} className="border-t border-border">
                     <td className="px-3 py-3">
                       <p className="font-medium">{facility.name}</p>
-                      <p className="text-xs text-[var(--muted)]">
+                      <p className="text-xs text-muted-foreground">
                         {facility.facility_type ?? "—"}
                       </p>
                       {href ? (
@@ -130,21 +129,21 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
                           href={href}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs text-[var(--court)] underline"
+                          className="text-xs text-link underline"
                         >
                           Website
                         </a>
                       ) : null}
                     </td>
                     <td className="px-3 py-3">
-                      <Badge color={facilityColor(facility.source)}>
+                      <Badge tone={facility.source === "usta" ? "info" : "neutral"}>
                         {FACILITY_SOURCE_LABELS[facility.source as FacilitySource] ??
                           facility.source}
                       </Badge>
                     </td>
                     <td className="px-3 py-3">
                       {facility.city ?? "—"}, {facility.state_code ?? "—"}
-                      <p className="text-xs text-[var(--muted)]">{facility.address ?? "—"}</p>
+                      <p className="text-xs text-muted-foreground">{facility.address ?? "—"}</p>
                     </td>
                     <td className="px-3 py-3">{formatNumber(facility.court_count)}</td>
                     <td className="px-3 py-3">
@@ -201,7 +200,7 @@ function ManualFacilityDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-      <div className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-xl">
+      <div className="h-full w-full max-w-lg overflow-y-auto border-l border-border bg-popover p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">New facility</h2>
           <Button type="button" variant="ghost" onClick={onClose}>
@@ -309,7 +308,7 @@ function ManualFacilityDrawer({
           <Field label="Phone">
             <Input name="phone" />
           </Field>
-          {error ? <p className="text-sm text-red-700">{error}</p> : null}
+          {error ? <p className="text-sm text-error-fg">{error}</p> : null}
           <Button type="submit" disabled={pending}>
             {pending ? "Saving…" : "Save facility"}
           </Button>
