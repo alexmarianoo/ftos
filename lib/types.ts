@@ -1,0 +1,81 @@
+import type { Tables } from "@/lib/database.types";
+
+export type City = Tables<"cities">;
+export type TennisFacility = Tables<"tennis_facilities">;
+export type LandListing = Tables<"land_listings">;
+export type MarketScore = Tables<"market_scores">;
+export type AgentRun = Tables<"agent_runs">;
+
+export type ListingStatus =
+  | "active"
+  | "under_review"
+  | "shortlisted"
+  | "rejected"
+  | "archived";
+
+export type DealType = "ground_lease" | "lease" | "sale" | "sale_or_lease";
+
+export type FacilitySource = "usta" | "osm" | "google_places" | "manual";
+
+export type AgentRunStatus = "running" | "completed" | "failed";
+
+export type MarketRow = City & {
+  market_scores: MarketScore | MarketScore[] | null;
+};
+
+export type MapCity = Pick<
+  City,
+  | "id"
+  | "name"
+  | "state_code"
+  | "state_name"
+  | "county_name"
+  | "population"
+  | "per_capita_income"
+  | "median_household_income"
+  | "latitude"
+  | "longitude"
+>;
+
+export type MapFacility = Pick<
+  TennisFacility,
+  | "id"
+  | "name"
+  | "source"
+  | "facility_type"
+  | "address"
+  | "city"
+  | "state_code"
+  | "court_count"
+  | "indoor_courts"
+  | "outdoor_courts"
+  | "surface_types"
+  | "has_lights"
+  | "is_public"
+  | "website"
+  | "phone"
+  | "latitude"
+  | "longitude"
+>;
+
+export type MapListing = Pick<
+  LandListing,
+  | "id"
+  | "title"
+  | "source"
+  | "source_url"
+  | "deal_type"
+  | "status"
+  | "address"
+  | "city"
+  | "state_code"
+  | "acres"
+  | "sqft"
+  | "monthly_price_usd"
+  | "sale_price_usd"
+  | "zoning"
+  | "fits_courts_estimate"
+  | "notes"
+  | "latitude"
+  | "longitude"
+>;
