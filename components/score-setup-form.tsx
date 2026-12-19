@@ -1,16 +1,17 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { saveAndRecalculateScores } from "@/app/actions";
+import { useMemo, useState } from "react";
 import { Button, Field, Input } from "@/components/ui";
 import { formatDateTime, formatNumber, formatPercent } from "@/lib/format";
 import {
   defaultScoreForm,
+  formToSettings,
   normalizeWeights,
+  validateScoreForm,
   weightTotal,
   type ScoreSettingsForm,
 } from "@/lib/score-settings";
+import { createClient } from "@/lib/supabase/client";
 
 export function ScoreSetupForm({
   initial,
@@ -19,11 +20,11 @@ export function ScoreSetupForm({
   initial: ScoreSettingsForm;
   updatedAt: string;
 }) {
-  const router = useRouter();
   const [form, setForm] = useState(initial);
+  const [savedAt, setSavedAt] = useState(updatedAt);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
 
   const total = useMemo(() => weightTotal(form), [form]);
   const weightsValid = Math.abs(total - 100) < 0.1;
@@ -36,6 +37,80 @@ export function ScoreSetupForm({
     value: ScoreSettingsForm[K],
   ) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  async function saveAndRecalculate() {
+    setError(null);
+    setMessage(null);
+
+    const validationError = validateScoreForm(form);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setPending(true);
+    try {
+      const supabase = createClient();
+      const { data: claimsData, error: claimsError } =
+        await supabase.auth.getClaims();
+      if (claimsError || !claimsData?.claims) {
+        setError("Your session expired. Sign in again.");
+        return;
+      }
+
+      const settings = formToSettings(form);
+      const { error: updateError } = await supabase
+        .from("score_settings")
+        .update({
+          income_weight: settings.income_weight,
+          underserved_weight: settings.underserved_weight,
+          population_weight: settings.population_weight,
+          land_listings_weight: settings.land_listings_weight,
+          per_capita_share: settings.per_capita_share,
+          min_population: settings.min_population,
+          population_cap: settings.population_cap,
+          zero_court_underserved_score: settings.zero_court_underserved_score,
+          include_osm_courts: settings.include_osm_courts,
+          updated_at: settings.updated_at,
+        })
+        .eq("id", 1);
+
+      if (updateError) {
+        setError(updateError.message);
+        return;
+      }
+
+      const { data, error: rpcError } = await supabase.rpc(
+        "recalculate_market_scores",
+      );
+      if (rpcError) {
+        setError(rpcError.message);
+        return;
+      }
+
+      const payload =
+        data && typeof data === "object" && !Array.isArray(data) ? data : {};
+      const eligibleCities =
+        typeof payload.eligible_cities === "number" ? payload.eligible_cities : 0;
+      const computedAt =
+        typeof payload.computed_at === "string"
+          ? payload.computed_at
+          : settings.updated_at;
+
+      setSavedAt(computedAt);
+      setMessage(
+        `Scores recalculated for ${formatNumber(eligibleCities)} eligible cities at ${formatDateTime(computedAt)}.`,
+      );
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Could not save score settings.",
+      );
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -131,7 +206,7 @@ export function ScoreSetupForm({
               Include OpenStreetMap (OSM) courts in score calculation
             </span>
             <span className="mt-1 block text-sm text-[var(--muted)]">
-              When this is off, court supply (`total_courts`, `people_per_court`,
+              When this is off, court supply (total courts, people per court,
               and the Underserved score) uses USTA courts only. When it is on,
               the score uses deduplicated USTA + OSM courts.
             </span>
@@ -220,7 +295,7 @@ export function ScoreSetupForm({
           </li>
         </ul>
         <p className="mt-3 text-xs text-[var(--muted)]">
-          Last saved {formatDateTime(updatedAt)}. Defaults are income{" "}
+          Last saved {formatDateTime(savedAt)}. Defaults are income{" "}
           {formatPercent(45)}, underserved {formatPercent(30)}, population{" "}
           {formatPercent(25)}, land listings {formatPercent(0)}, per capita
           income {formatPercent(60)}, minimum population {formatNumber(5000)},
@@ -241,19 +316,7 @@ export function ScoreSetupForm({
           type="button"
           disabled={pending || !weightsValid || !capValid || !zeroCourtValid}
           onClick={() => {
-            setError(null);
-            setMessage(null);
-            startTransition(async () => {
-              const result = await saveAndRecalculateScores(form);
-              if (result.error) {
-                setError(result.error);
-                return;
-              }
-              setMessage(
-                `Scores recalculated for ${formatNumber(result.eligibleCities)} eligible cities at ${formatDateTime(result.computedAt)}.`,
-              );
-              router.refresh();
-            });
+            void saveAndRecalculate();
           }}
         >
           {pending ? "Saving…" : "Save & Recalculate Scores"}

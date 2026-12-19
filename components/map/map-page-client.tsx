@@ -1,13 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Field, Input, Select } from "@/components/ui";
 import {
   LISTING_STATUS_LABELS,
   LISTING_STATUSES,
   US_STATES,
 } from "@/lib/constants";
+import { loadMapData } from "@/lib/client-queries";
 import { formatNumber, toNumber } from "@/lib/format";
 import type { MapCity, MapFacility, MapListing } from "@/lib/types";
 
@@ -22,15 +23,12 @@ const MapCanvas = dynamic(() => import("@/components/map/map-canvas"), {
   ),
 });
 
-export function MapPageClient({
-  facilities,
-  listings,
-  cities,
-}: {
-  facilities: MapFacility[];
-  listings: MapListing[];
-  cities: MapCity[];
-}) {
+export function MapPageClient() {
+  const [facilities, setFacilities] = useState<MapFacility[]>([]);
+  const [listings, setListings] = useState<MapListing[]>([]);
+  const [cities, setCities] = useState<MapCity[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
   const [minIncome, setMinIncome] = useState("");
@@ -43,6 +41,28 @@ export function MapPageClient({
   const [jumpTarget, setJumpTarget] = useState<"us" | "dfw" | "texas" | null>(
     null,
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    loadMapData()
+      .then((data) => {
+        if (cancelled) return;
+        setFacilities(data.facilities);
+        setListings(data.listings);
+        setCities(data.cities);
+        setLoading(false);
+      })
+      .catch((caught: unknown) => {
+        if (cancelled) return;
+        setLoadError(
+          caught instanceof Error ? caught.message : "Could not load map data.",
+        );
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filteredFacilities = useMemo(() => {
     return facilities.filter((item) => {
@@ -94,6 +114,13 @@ export function MapPageClient({
       return true;
     });
   }, [cities, state, city, minIncome]);
+
+  if (loadError) {
+    return <p className="text-sm text-red-700">{loadError}</p>;
+  }
+  if (loading) {
+    return <p className="text-sm text-[var(--muted)]">Loading map data…</p>;
+  }
 
   return (
     <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">

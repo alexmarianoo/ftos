@@ -11,9 +11,9 @@ import {
   facilityColor,
 } from "@/lib/constants";
 import { formatNumber, safeHttpUrl, toNumber } from "@/lib/format";
-import type { FacilitySource, TennisFacility } from "@/lib/types";
+import type { FacilitySource, FacilityTableRow } from "@/lib/types";
 
-export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }) {
+export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[] }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [source, setSource] = useState("");

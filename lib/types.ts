@@ -38,6 +38,28 @@ export type MapCity = Pick<
   | "longitude"
 >;
 
+export type FacilityTableRow = Pick<
+  TennisFacility,
+  | "id"
+  | "name"
+  | "source"
+  | "facility_type"
+  | "address"
+  | "city"
+  | "state_code"
+  | "court_count"
+  | "indoor_courts"
+  | "outdoor_courts"
+  | "surface_types"
+  | "has_lights"
+  | "is_public"
+  | "website"
+  | "phone"
+  | "latitude"
+  | "longitude"
+  | "zip_code"
+>;
+
 export type MapFacility = Pick<
   TennisFacility,
   | "id"

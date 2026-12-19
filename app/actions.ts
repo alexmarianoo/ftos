@@ -5,11 +5,6 @@ import { geographyPoint } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { DealType, FacilitySource, ListingStatus } from "@/lib/types";
 import { DEAL_TYPES, FACILITY_SOURCES, LISTING_STATUSES } from "@/lib/constants";
-import {
-  formToSettings,
-  weightTotal,
-  type ScoreSettingsForm,
-} from "@/lib/score-settings";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -191,54 +186,4 @@ export async function createManualFacility(input: ManualFacilityInput) {
   revalidatePath("/quadras");
   revalidatePath("/");
   return { error: null };
-}
-
-export async function saveAndRecalculateScores(form: ScoreSettingsForm) {
-  if (Math.abs(weightTotal(form) - 100) >= 0.1) {
-    return { error: "Component weights must add up to 100%." };
-  }
-  if (form.perCapitaShare < 0 || form.perCapitaShare > 100) {
-    return { error: "Per capita income share must be between 0% and 100%." };
-  }
-  if (form.minPopulation < 0) {
-    return { error: "Minimum population cannot be negative." };
-  }
-  if (form.populationCap <= form.minPopulation) {
-    return {
-      error: "Population saturation cap must be greater than minimum population.",
-    };
-  }
-  if (
-    form.zeroCourtUnderservedScore < 0 ||
-    form.zeroCourtUnderservedScore > 100
-  ) {
-    return { error: "Zero-court underserved score must be between 0 and 100." };
-  }
-
-  const supabase = await requireUser();
-  const { error: updateError } = await supabase
-    .from("score_settings")
-    .update(formToSettings(form))
-    .eq("id", 1);
-
-  if (updateError) return { error: updateError.message };
-
-  const { data, error: rpcError } = await supabase.rpc(
-    "recalculate_market_scores",
-  );
-  if (rpcError) return { error: rpcError.message };
-
-  const payload =
-    data && typeof data === "object" && !Array.isArray(data) ? data : {};
-  const eligibleCities =
-    typeof payload.eligible_cities === "number" ? payload.eligible_cities : 0;
-  const computedAt =
-    typeof payload.computed_at === "string"
-      ? payload.computed_at
-      : new Date().toISOString();
-
-  revalidatePath("/score-setup");
-  revalidatePath("/mercados");
-  revalidatePath("/");
-  return { error: null, eligibleCities, computedAt };
 }

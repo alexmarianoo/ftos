@@ -75,6 +75,28 @@ export function formToSettings(form: ScoreSettingsForm) {
   };
 }
 
+export function validateScoreForm(form: ScoreSettingsForm): string | null {
+  if (Math.abs(weightTotal(form) - 100) >= 0.1) {
+    return "Component weights must add up to 100%.";
+  }
+  if (form.perCapitaShare < 0 || form.perCapitaShare > 100) {
+    return "Per capita income share must be between 0% and 100%.";
+  }
+  if (form.minPopulation < 0) {
+    return "Minimum population cannot be negative.";
+  }
+  if (form.populationCap <= form.minPopulation) {
+    return "Population saturation cap must be greater than minimum population.";
+  }
+  if (
+    form.zeroCourtUnderservedScore < 0 ||
+    form.zeroCourtUnderservedScore > 100
+  ) {
+    return "Zero-court underserved score must be between 0 and 100.";
+  }
+  return null;
+}
+
 export function weightTotal(form: ScoreSettingsForm) {
   return (
     form.incomeWeight +
