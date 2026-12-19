@@ -1,21 +1,19 @@
+// Public client config for the Fast Tennis OS Supabase project.
+// These values are designed to ship in the browser bundle and rely on RLS.
+const DEFAULT_SUPABASE_URL = "https://nawzndifhmcezdceqxer.supabase.co";
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_GwSpQEOLAKPE37xkJ6t5vg_l8YzLgjM";
+
 export function getSupabaseUrl(): string {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!url) {
-    throw new Error("NEXT_PUBLIC_SUPABASE_URL is not set");
-  }
-  return url;
+  return process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL;
 }
 
 export function getSupabasePublishableKey(): string {
-  const key =
+  return (
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!key) {
-    throw new Error(
-      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY or NEXT_PUBLIC_SUPABASE_ANON_KEY is not set",
-    );
-  }
-  return key;
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    DEFAULT_SUPABASE_PUBLISHABLE_KEY
+  );
 }
 
 export function getServiceRoleKey(): string {
