@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui";
+import { formatNumber } from "@/lib/format";
 
 export const TABLE_PAGE_SIZE = 75;
 
@@ -22,7 +23,7 @@ export function TablePager({
   return (
     <div className="flex flex-col gap-3 border-t border-[var(--line)] px-3 py-3 text-sm text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
       <p>
-        Mostrando {start}–{end} de {total}
+        Showing {formatNumber(start)}–{formatNumber(end)} of {formatNumber(total)}
       </p>
       <div className="flex items-center gap-2">
         <Button
@@ -31,10 +32,10 @@ export function TablePager({
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          Anterior
+          Previous
         </Button>
         <span>
-          Página {page} de {pageCount}
+          Page {formatNumber(page)} of {formatNumber(pageCount)}
         </span>
         <Button
           type="button"
@@ -42,7 +43,7 @@ export function TablePager({
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
         >
-          Próxima
+          Next
         </Button>
       </div>
     </div>

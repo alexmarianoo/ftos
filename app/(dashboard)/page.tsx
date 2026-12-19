@@ -10,14 +10,14 @@ export default async function MapPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Mapa"
-        description="Visão nacional de quadras, terrenos e renda per capita. Use o atalho de DFW / Texas para o mercado prioritário."
+        title="Map"
+        description="National view of tennis courts, land listings, and per capita income. Use the DFW / Texas shortcut for the priority market."
       />
       {empty ? (
         <EmptyState
-          title="O mapa ainda não tem pontos"
-          description="Cidades, quadras e terrenos aparecem aqui assim que as tabelas forem populadas."
-          hint="Popule public.cities com o sync do Census, public.tennis_facilities com USTA/OSM e public.land_listings via POST /api/ingest/listings. Enquanto isso, o mapa-base dos EUA continua disponível após o login."
+          title="The map has no points yet"
+          description="Cities, courts, and land listings appear here as soon as the tables are populated."
+          hint="Populate public.cities with the Census sync, public.tennis_facilities with USTA/OSM, and public.land_listings via POST /api/ingest/listings. The U.S. basemap remains available after sign-in."
         />
       ) : null}
       <MapPageClient

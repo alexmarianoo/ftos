@@ -10,14 +10,14 @@ import {
   LISTING_STATUSES,
   US_STATES,
 } from "@/lib/constants";
-import { toNumber } from "@/lib/format";
+import { formatNumber, toNumber } from "@/lib/format";
 import type { MapCity, MapFacility, MapListing } from "@/lib/types";
 
 const MapCanvas = dynamic(() => import("@/components/map/map-canvas"), {
   ssr: false,
   loading: () => (
     <div className="flex h-full items-center justify-center text-sm text-[var(--muted)]">
-      Carregando mapa…
+      Loading map…
     </div>
   ),
 });
@@ -90,14 +90,14 @@ export function MapPageClient({
     <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
       <aside className="space-y-4 rounded-2xl border border-[var(--line)] bg-white p-4">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--ink)]">Filtros</h2>
+          <h2 className="text-sm font-semibold text-[var(--ink)]">Filters</h2>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            Combine estado, renda e preço para achar o próximo site.
+            Combine state, income, and price to find the next site.
           </p>
         </div>
-        <Field label="Estado">
+        <Field label="State">
           <Select value={state} onChange={(event) => setState(event.target.value)}>
-            <option value="">Todos</option>
+            <option value="">All</option>
             {US_STATES.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.code} — {item.name}
@@ -105,14 +105,14 @@ export function MapPageClient({
             ))}
           </Select>
         </Field>
-        <Field label="Cidade">
+        <Field label="City">
           <Input
             value={city}
             onChange={(event) => setCity(event.target.value)}
             placeholder="Dallas, Plano…"
           />
         </Field>
-        <Field label="Renda per capita mínima (USD)">
+        <Field label="Minimum per capita income (USD)">
           <Input
             type="number"
             min={0}
@@ -121,12 +121,12 @@ export function MapPageClient({
             placeholder="35000"
           />
         </Field>
-        <Field label="Fonte das quadras">
+        <Field label="Court source">
           <Select
             value={facilitySource}
             onChange={(event) => setFacilitySource(event.target.value)}
           >
-            <option value="">Todas</option>
+            <option value="">All</option>
             {FACILITY_SOURCES.map((source) => (
               <option key={source} value={source}>
                 {FACILITY_SOURCE_LABELS[source]}
@@ -134,7 +134,7 @@ export function MapPageClient({
             ))}
           </Select>
         </Field>
-        <Field label="Preço máximo mensal do terreno (USD)">
+        <Field label="Maximum monthly land price (USD)">
           <Input
             type="number"
             min={0}
@@ -143,9 +143,9 @@ export function MapPageClient({
             placeholder="15000"
           />
         </Field>
-        <Field label="Status do terreno">
+        <Field label="Land listing status">
           <Select value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option value="">Todos</option>
+            <option value="">All</option>
             {LISTING_STATUSES.map((item) => (
               <option key={item} value={item}>
                 {LISTING_STATUS_LABELS[item]}
@@ -156,7 +156,7 @@ export function MapPageClient({
 
         <div className="space-y-2 border-t border-[var(--line)] pt-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
-            Camadas
+            Layers
           </p>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -164,7 +164,7 @@ export function MapPageClient({
               checked={showFacilities}
               onChange={(event) => setShowFacilities(event.target.checked)}
             />
-            Quadras de Tênis
+            Tennis Courts
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -172,7 +172,7 @@ export function MapPageClient({
               checked={showListings}
               onChange={(event) => setShowListings(event.target.checked)}
             />
-            Terrenos Disponíveis
+            Land Listings
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -180,27 +180,26 @@ export function MapPageClient({
               checked={showCities}
               onChange={(event) => setShowCities(event.target.checked)}
             />
-            Cidades (Renda per capita)
+            Cities (per capita income)
           </label>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" onClick={() => setJumpTarget("dfw")}>
-            Ir para DFW
+            Go to DFW
           </Button>
           <Button type="button" variant="secondary" onClick={() => setJumpTarget("texas")}>
             Texas
           </Button>
           <Button type="button" variant="ghost" onClick={() => setJumpTarget("us")}>
-            EUA
+            U.S.
           </Button>
         </div>
 
         <div className="space-y-1 text-xs text-[var(--muted)]">
-          <p>Quadras visíveis: {filteredFacilities.length}</p>
-          <p>Terrenos visíveis: {filteredListings.length}</p>
-          <p>Cidades visíveis: {filteredCities.length}</p>
-          <p>USTA em verde · OSM/outros em azul</p>
+          <p>Visible courts: {formatNumber(filteredFacilities.length)}</p>
+          <p>Visible listings: {formatNumber(filteredListings.length)}</p>
+          <p>Visible cities: {formatNumber(filteredCities.length)}</p>
         </div>
       </aside>
 

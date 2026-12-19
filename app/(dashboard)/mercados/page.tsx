@@ -8,8 +8,8 @@ export default async function MarketsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Mercados"
-        description="Ranking de cidades com população, renda, oferta de quadras, pessoas por quadra e opportunity score."
+        title="Markets"
+        description="City ranking with population, income, court supply, people per court, and opportunity score."
       />
       <MarketsTable markets={markets} />
     </div>

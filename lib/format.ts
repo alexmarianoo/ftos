@@ -46,11 +46,28 @@ export function formatSqft(value: number | string | null | undefined): string {
   return `${formatNumber(value, 0)} sq ft`;
 }
 
+export function formatUsdMonthly(
+  value: number | string | null | undefined,
+): string {
+  const formatted = formatUsd(value);
+  return formatted === "—" ? formatted : `${formatted}/mo`;
+}
+
+export function formatPercent(
+  value: number | string | null | undefined,
+  digits = 0,
+): string {
+  if (value == null || value === "") return "—";
+  const amount = typeof value === "string" ? Number(value) : value;
+  if (Number.isNaN(amount)) return "—";
+  return `${formatNumber(amount, digits)}%`;
+}
+
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat("en-US", {
     dateStyle: "short",
     timeStyle: "short",
   }).format(date);

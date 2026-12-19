@@ -51,9 +51,9 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
   if (markets.length === 0) {
     return (
       <EmptyState
-        title="Nenhum mercado pontuado ainda"
-        description="As tabelas cities e market_scores ainda não têm linhas."
-        hint="Os syncs do Census populam public.cities. Depois, o job de scoring calcula people_per_court e opportunity_score em public.market_scores. Registre cada execução em agent_runs."
+        title="No scored markets yet"
+        description="The cities and market_scores tables do not have rows yet."
+        hint="Census syncs populate public.cities. The scoring job then calculates people_per_court and opportunity_score in public.market_scores. Record each run in agent_runs."
       />
     );
   }
@@ -61,17 +61,17 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 md:grid-cols-3">
-        <Field label="Cidade">
+        <Field label="City">
           <Input
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
               setPage(1);
             }}
-            placeholder="Filtrar por nome"
+            placeholder="Filter by name"
           />
         </Field>
-        <Field label="Estado">
+        <Field label="State">
           <Select
             value={state}
             onChange={(event) => {
@@ -79,7 +79,7 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
               setPage(1);
             }}
           >
-            <option value="">Todos</option>
+            <option value="">All</option>
             {US_STATES.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.code}
@@ -87,7 +87,7 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
             ))}
           </Select>
         </Field>
-        <Field label="Renda per capita mínima (USD)">
+        <Field label="Minimum per capita income (USD)">
           <Input
             type="number"
             value={minIncome}
@@ -104,13 +104,13 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
           <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
             <tr>
               <th className="px-3 py-3">#</th>
-              <th className="px-3 py-3">Cidade</th>
-              <th className="px-3 py-3">População</th>
-              <th className="px-3 py-3">Renda per capita</th>
-              <th className="px-3 py-3">Renda familiar</th>
-              <th className="px-3 py-3">Instalações</th>
-              <th className="px-3 py-3">Quadras</th>
-              <th className="px-3 py-3">Pessoas / quadra</th>
+              <th className="px-3 py-3">City</th>
+              <th className="px-3 py-3">Population</th>
+              <th className="px-3 py-3">Per capita income</th>
+              <th className="px-3 py-3">Household income</th>
+              <th className="px-3 py-3">Facilities</th>
+              <th className="px-3 py-3">Courts</th>
+              <th className="px-3 py-3">People / court</th>
               <th className="px-3 py-3">Score</th>
             </tr>
           </thead>
@@ -136,7 +136,7 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
                   <td className="px-3 py-3">{formatNumber(score?.total_courts)}</td>
                   <td className="px-3 py-3">{formatNumber(score?.people_per_court, 1)}</td>
                   <td className="px-3 py-3 font-semibold text-[var(--court)]">
-                    {formatNumber(score?.opportunity_score, 1)}
+                    {formatNumber(score?.opportunity_score, 2)}
                   </td>
                 </tr>
               );

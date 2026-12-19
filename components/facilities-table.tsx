@@ -41,17 +41,17 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
   return (
     <div className="space-y-4">
       <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 md:grid-cols-4">
-        <Field label="Busca">
+        <Field label="Search">
           <Input
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
               setPage(1);
             }}
-            placeholder="Nome, cidade…"
+            placeholder="Name, city…"
           />
         </Field>
-        <Field label="Estado">
+        <Field label="State">
           <Select
             value={state}
             onChange={(event) => {
@@ -59,7 +59,7 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
               setPage(1);
             }}
           >
-            <option value="">Todos</option>
+            <option value="">All</option>
             {US_STATES.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.code}
@@ -67,7 +67,7 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
             ))}
           </Select>
         </Field>
-        <Field label="Fonte">
+        <Field label="Source">
           <Select
             value={source}
             onChange={(event) => {
@@ -75,7 +75,7 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
               setPage(1);
             }}
           >
-            <option value="">Todas</option>
+            <option value="">All</option>
             {FACILITY_SOURCES.map((item) => (
               <option key={item} value={item}>
                 {FACILITY_SOURCE_LABELS[item]}
@@ -85,7 +85,7 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
         </Field>
         <div className="flex items-end">
           <Button type="button" onClick={() => setOpen(true)}>
-            Adicionar quadra
+            Add court
           </Button>
         </div>
       </div>
@@ -96,23 +96,23 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
 
       {facilities.length === 0 ? (
         <EmptyState
-          title="Nenhuma instalação de tênis ainda"
-          description="A tabela tennis_facilities está vazia. Os dados chegam pelos syncs USTA, OSM e cadastros manuais."
-          hint="Rode os agentes ou scripts de sincronização Census/USTA/OSM. Cada execução deve registrar uma linha em agent_runs via POST /api/ingest/runs. Você também pode adicionar uma instalação manualmente."
+          title="No tennis facilities yet"
+          description="The tennis_facilities table is empty. Data arrives from USTA and OSM syncs and manual entries."
+          hint="Run the Census/USTA/OSM sync agents or scripts. Each run should record a row in agent_runs via POST /api/ingest/runs. You can also add a facility manually."
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
               <tr>
-                <th className="px-3 py-3">Instalação</th>
-                <th className="px-3 py-3">Fonte</th>
-                <th className="px-3 py-3">Local</th>
-                <th className="px-3 py-3">Quadras</th>
+                <th className="px-3 py-3">Facility</th>
+                <th className="px-3 py-3">Source</th>
+                <th className="px-3 py-3">Location</th>
+                <th className="px-3 py-3">Courts</th>
                 <th className="px-3 py-3">Indoor / outdoor</th>
-                <th className="px-3 py-3">Superfície</th>
-                <th className="px-3 py-3">Luzes</th>
-                <th className="px-3 py-3">Acesso</th>
+                <th className="px-3 py-3">Surface</th>
+                <th className="px-3 py-3">Lights</th>
+                <th className="px-3 py-3">Access</th>
               </tr>
             </thead>
             <tbody>
@@ -154,14 +154,14 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
                       {facility.surface_types?.join(", ") || "—"}
                     </td>
                     <td className="px-3 py-3">
-                      {facility.has_lights == null ? "—" : facility.has_lights ? "Sim" : "Não"}
+                      {facility.has_lights == null ? "—" : facility.has_lights ? "Yes" : "No"}
                     </td>
                     <td className="px-3 py-3">
                       {facility.is_public == null
                         ? "—"
                         : facility.is_public
-                          ? "Pública"
-                          : "Privada"}
+                          ? "Public"
+                          : "Private"}
                     </td>
                   </tr>
                 );
@@ -203,9 +203,9 @@ function ManualFacilityDrawer({
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
       <div className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Nova instalação</h2>
+          <h2 className="text-lg font-semibold">New facility</h2>
           <Button type="button" variant="ghost" onClick={onClose}>
-            Fechar
+            Close
           </Button>
         </div>
         <form
@@ -239,20 +239,20 @@ function ManualFacilityDrawer({
             });
           }}
         >
-          <Field label="Nome">
+          <Field label="Name">
             <Input name="name" required />
           </Field>
-          <Field label="Tipo">
-            <Input name="facility_type" placeholder="clube, parque, escola…" />
+          <Field label="Type">
+            <Input name="facility_type" placeholder="club, park, school…" />
           </Field>
-          <Field label="Endereço">
+          <Field label="Address">
             <Input name="address" />
           </Field>
           <div className="grid grid-cols-3 gap-3">
-            <Field label="Cidade">
+            <Field label="City">
               <Input name="city" />
             </Field>
-            <Field label="Estado">
+            <Field label="State">
               <Select name="state_code" defaultValue="TX">
                 {US_STATES.map((item) => (
                   <option key={item.code} value={item.code}>
@@ -266,7 +266,7 @@ function ManualFacilityDrawer({
             </Field>
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <Field label="Quadras">
+            <Field label="Courts">
               <Input name="court_count" type="number" />
             </Field>
             <Field label="Indoor">
@@ -276,22 +276,22 @@ function ManualFacilityDrawer({
               <Input name="outdoor_courts" type="number" />
             </Field>
           </div>
-          <Field label="Superfícies (separadas por vírgula)">
+          <Field label="Surfaces (comma-separated)">
             <Input name="surface_types" placeholder="hard, clay" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Luzes">
+            <Field label="Lights">
               <Select name="has_lights" defaultValue="">
-                <option value="">Não informado</option>
-                <option value="yes">Sim</option>
-                <option value="no">Não</option>
+                <option value="">Not specified</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
               </Select>
             </Field>
-            <Field label="Acesso">
+            <Field label="Access">
               <Select name="is_public" defaultValue="">
-                <option value="">Não informado</option>
-                <option value="yes">Pública</option>
-                <option value="no">Privada</option>
+                <option value="">Not specified</option>
+                <option value="yes">Public</option>
+                <option value="no">Private</option>
               </Select>
             </Field>
           </div>
@@ -306,12 +306,12 @@ function ManualFacilityDrawer({
           <Field label="Website">
             <Input name="website" />
           </Field>
-          <Field label="Telefone">
+          <Field label="Phone">
             <Input name="phone" />
           </Field>
           {error ? <p className="text-sm text-red-700">{error}</p> : null}
           <Button type="submit" disabled={pending}>
-            {pending ? "Salvando…" : "Salvar instalação"}
+            {pending ? "Saving…" : "Save facility"}
           </Button>
         </form>
       </div>

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import { CanvasPoints } from "@/components/map/canvas-points";
+import { MapLegend } from "@/components/map/map-legend";
 import {
   DFW_CENTER,
   DFW_ZOOM,
@@ -45,6 +46,7 @@ export default function MapCanvas({
   jumpTarget: JumpTarget;
 }) {
   return (
+    <div className="relative h-full w-full">
     <MapContainer
       center={US_CENTER}
       zoom={US_ZOOM}
@@ -66,5 +68,11 @@ export default function MapCanvas({
         showCities={showCities}
       />
     </MapContainer>
+      <MapLegend
+        showFacilities={showFacilities}
+        showListings={showListings}
+        showCities={showCities}
+      />
+    </div>
   );
 }

@@ -7,6 +7,7 @@ import type {
   MapFacility,
   MapListing,
   MarketRow,
+  ScoreSettings,
   TennisFacility,
 } from "@/lib/types";
 
@@ -92,6 +93,18 @@ export async function getMarkets(): Promise<MarketRow[]> {
   );
 
   return markets.sort((a, b) => a.name.localeCompare(b.name, "en"));
+}
+
+export async function getScoreSettings(): Promise<ScoreSettings | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("score_settings")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
 }
 
 export async function getAgentRuns(): Promise<AgentRun[]> {

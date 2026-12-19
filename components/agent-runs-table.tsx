@@ -9,18 +9,18 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  running: "Em execução",
-  completed: "Concluído",
-  failed: "Falhou",
+  running: "Running",
+  completed: "Completed",
+  failed: "Failed",
 };
 
 export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
   if (runs.length === 0) {
     return (
       <EmptyState
-        title="Nenhuma execução de agente registrada"
-        description="A tabela agent_runs ainda está vazia. Esta tela monitora buscas de terrenos e syncs Census/USTA/OSM."
-        hint="Os agentes devem chamar POST /api/ingest/runs no início e no fim de cada execução, com Authorization: Bearer INGEST_API_KEY. O endpoint de listings também pode gravar um run junto com o lote."
+        title="No agent runs recorded yet"
+        description="The agent_runs table is still empty. This screen monitors land searches and Census/USTA/OSM syncs."
+        hint="Agents should call POST /api/ingest/runs at the start and end of each run with Authorization: Bearer INGEST_API_KEY. The listings endpoint can also record a run with the batch."
       />
     );
   }
@@ -30,15 +30,15 @@ export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
       <table className="min-w-full text-left text-sm">
         <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
           <tr>
-            <th className="px-3 py-3">Agente</th>
-            <th className="px-3 py-3">Tipo</th>
-            <th className="px-3 py-3">Região</th>
+            <th className="px-3 py-3">Agent</th>
+            <th className="px-3 py-3">Type</th>
+            <th className="px-3 py-3">Region</th>
             <th className="px-3 py-3">Status</th>
-            <th className="px-3 py-3">Encontrados</th>
+            <th className="px-3 py-3">Found</th>
             <th className="px-3 py-3">Upserts</th>
-            <th className="px-3 py-3">Início</th>
-            <th className="px-3 py-3">Fim</th>
-            <th className="px-3 py-3">Resumo</th>
+            <th className="px-3 py-3">Started</th>
+            <th className="px-3 py-3">Finished</th>
+            <th className="px-3 py-3">Summary</th>
           </tr>
         </thead>
         <tbody>

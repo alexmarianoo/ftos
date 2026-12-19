@@ -16,11 +16,11 @@ export const LISTING_STATUSES: ListingStatus[] = [
 ];
 
 export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
-  active: "Ativo",
-  under_review: "Em análise",
-  shortlisted: "Pré-selecionado",
-  rejected: "Rejeitado",
-  archived: "Arquivado",
+  active: "Active",
+  under_review: "Under review",
+  shortlisted: "Shortlisted",
+  rejected: "Rejected",
+  archived: "Archived",
 };
 
 export const LISTING_STATUS_COLORS: Record<ListingStatus, string> = {
@@ -40,9 +40,9 @@ export const DEAL_TYPES: DealType[] = [
 
 export const DEAL_TYPE_LABELS: Record<DealType, string> = {
   ground_lease: "Ground lease",
-  lease: "Locação",
-  sale: "Venda",
-  sale_or_lease: "Venda ou locação",
+  lease: "Lease",
+  sale: "Sale",
+  sale_or_lease: "Sale or lease",
 };
 
 export const FACILITY_SOURCES: FacilitySource[] = [
@@ -113,8 +113,19 @@ export const US_STATES: { code: string; name: string }[] = [
   { code: "WY", name: "Wyoming" },
 ];
 
+export const USTA_MARKER_FILL = "#1e3a8a";
+export const USTA_MARKER_STROKE = "#172554";
+export const OSM_MARKER_FILL = "#3b82f6";
+export const OSM_MARKER_STROKE = "#2563eb";
+export const LISTING_MARKER_FILL = "#16a34a";
+export const LISTING_MARKER_STROKE = "#15803d";
+
 export function facilityColor(source: string): string {
-  return source === "usta" ? "#0f7a3a" : "#2563eb";
+  return source === "usta" ? USTA_MARKER_FILL : OSM_MARKER_FILL;
+}
+
+export function facilityStroke(source: string): string {
+  return source === "usta" ? USTA_MARKER_STROKE : OSM_MARKER_STROKE;
 }
 
 export function incomeColor(income: number | null): string {

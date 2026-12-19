@@ -8,15 +8,17 @@ import {
   LandPlot,
   LogOut,
   Map,
+  SlidersHorizontal,
   Trophy,
 } from "lucide-react";
 
 const NAV = [
-  { href: "/", label: "Mapa", icon: Map },
-  { href: "/terrenos", label: "Terrenos", icon: LandPlot },
-  { href: "/quadras", label: "Quadras", icon: Trophy },
-  { href: "/mercados", label: "Mercados", icon: Building2 },
-  { href: "/agentes", label: "Agentes", icon: Activity },
+  { href: "/", label: "Map", icon: Map },
+  { href: "/terrenos", label: "Land Listings", icon: LandPlot },
+  { href: "/quadras", label: "Tennis Courts", icon: Trophy },
+  { href: "/mercados", label: "Markets", icon: Building2 },
+  { href: "/score-setup", label: "Score Setup", icon: SlidersHorizontal },
+  { href: "/agentes", label: "Agents", icon: Activity },
 ];
 
 export function AppShell({
@@ -38,7 +40,7 @@ export function AppShell({
             </div>
             <div>
               <p className="text-sm font-semibold tracking-wide">Fast Tennis OS</p>
-              <p className="text-xs text-white/60">Inteligência de mercado</p>
+              <p className="text-xs text-white/60">Market intelligence</p>
             </div>
           </div>
         </div>
@@ -66,14 +68,14 @@ export function AppShell({
           })}
         </nav>
         <div className="border-t border-white/10 p-4">
-          <p className="truncate text-xs text-white/60">{email ?? "Sessão ativa"}</p>
+          <p className="truncate text-xs text-white/60">{email ?? "Signed in"}</p>
           <form action="/auth/signout" method="post" className="mt-3">
             <button
               type="submit"
               className="inline-flex items-center gap-2 text-sm text-white/80 hover:text-white"
             >
               <LogOut className="h-4 w-4" />
-              Sair
+              Sign out
             </button>
           </form>
         </div>
@@ -88,7 +90,7 @@ export function AppShell({
             </div>
             <form action="/auth/signout" method="post">
               <button type="submit" className="text-sm text-[var(--muted)]">
-                Sair
+                Sign out
               </button>
             </form>
           </div>

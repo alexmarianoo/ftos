@@ -9,13 +9,13 @@ import { createClient } from "@/lib/supabase/client";
 function translateAuthError(message: string) {
   const normalized = message.toLowerCase();
   if (normalized.includes("invalid login credentials")) {
-    return "E-mail ou senha inválidos.";
+    return "Invalid email or password.";
   }
   if (normalized.includes("email not confirmed")) {
-    return "Confirme o e-mail antes de entrar.";
+    return "Confirm your email before signing in.";
   }
   if (normalized.includes("password")) {
-    return "A senha não atende aos requisitos mínimos.";
+    return "The password does not meet the minimum requirements.";
   }
   return message;
 }
@@ -55,13 +55,13 @@ export default function LoginPage() {
           <div>
             <h1 className="text-xl font-semibold text-[var(--ink)]">Fast Tennis OS</h1>
             <p className="text-sm text-[var(--muted)]">
-              Acesso interno · Fast Tennis USA
+              Internal access · Fast Tennis USA
             </p>
           </div>
         </div>
 
         <form className="space-y-4" onSubmit={onSubmit}>
-          <Field label="E-mail">
+          <Field label="Email">
             <Input
               type="email"
               autoComplete="email"
@@ -70,7 +70,7 @@ export default function LoginPage() {
               onChange={(event) => setEmail(event.target.value)}
             />
           </Field>
-          <Field label="Senha">
+          <Field label="Password">
             <Input
               type="password"
               autoComplete="current-password"
@@ -82,7 +82,7 @@ export default function LoginPage() {
           </Field>
           {message ? <p className="text-sm text-[var(--ink)]">{message}</p> : null}
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Aguarde…" : "Entrar"}
+            {pending ? "Please wait…" : "Sign in"}
           </Button>
         </form>
       </div>

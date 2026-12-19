@@ -15,13 +15,13 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Fast Tennis OS",
   description:
-    "Sistema operacional interno da Fast Tennis USA para inteligência de mercado e seleção de sites.",
+    "Internal operating system for Fast Tennis USA market intelligence and site selection.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="pt-BR"
+      lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">{children}</body>

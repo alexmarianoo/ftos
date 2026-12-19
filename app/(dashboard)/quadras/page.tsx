@@ -8,8 +8,8 @@ export default async function FacilitiesPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Quadras"
-        description="Inventário de instalações USTA, OSM, Google Places e cadastros manuais, com contagem de quadras, superfície, luzes e acesso."
+        title="Tennis Courts"
+        description="Inventory of USTA, OSM, Google Places, and manual facilities, with court counts, surfaces, lights, and access."
       />
       <FacilitiesTable facilities={facilities} />
     </div>

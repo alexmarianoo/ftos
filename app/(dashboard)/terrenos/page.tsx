@@ -8,8 +8,8 @@ export default async function ListingsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Terrenos"
-        description="Pipeline de land listings: filtre, atualize status, edite notas e cadastre oportunidades manuais. Valores em USD, acres e sq ft."
+        title="Land Listings"
+        description="Land listing pipeline: filter, update status, edit notes, and add opportunities manually. Values are in USD, acres, and sq ft."
       />
       <ListingsTable listings={listings} />
     </div>

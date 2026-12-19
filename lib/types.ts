@@ -5,6 +5,7 @@ export type TennisFacility = Tables<"tennis_facilities">;
 export type LandListing = Tables<"land_listings">;
 export type MarketScore = Tables<"market_scores">;
 export type AgentRun = Tables<"agent_runs">;
+export type ScoreSettings = Tables<"score_settings">;
 
 export type ListingStatus =
   | "active"

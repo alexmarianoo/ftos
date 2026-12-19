@@ -5,19 +5,24 @@ import { geographyPoint } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { DealType, FacilitySource, ListingStatus } from "@/lib/types";
 import { DEAL_TYPES, FACILITY_SOURCES, LISTING_STATUSES } from "@/lib/constants";
+import {
+  formToSettings,
+  weightTotal,
+  type ScoreSettingsForm,
+} from "@/lib/score-settings";
 
 async function requireUser() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) {
-    throw new Error("Sessão expirada. Entre novamente.");
+    throw new Error("Your session expired. Sign in again.");
   }
   return supabase;
 }
 
 export async function updateListingStatus(id: string, status: ListingStatus) {
   if (!LISTING_STATUSES.includes(status)) {
-    return { error: "Status inválido." };
+    return { error: "Invalid status." };
   }
 
   const supabase = await requireUser();
@@ -69,13 +74,13 @@ export type ManualListingInput = {
 
 export async function createManualListing(input: ManualListingInput) {
   if (!input.title.trim() || !input.city.trim() || !input.state_code.trim()) {
-    return { error: "Título, cidade e estado são obrigatórios." };
+    return { error: "Title, city, and state are required." };
   }
   if (!DEAL_TYPES.includes(input.deal_type)) {
-    return { error: "Tipo de negócio inválido." };
+    return { error: "Invalid deal type." };
   }
   if (!LISTING_STATUSES.includes(input.status)) {
-    return { error: "Status inválido." };
+    return { error: "Invalid status." };
   }
 
   const sourceUrl =
@@ -135,7 +140,7 @@ export type ManualFacilityInput = {
 
 export async function createManualFacility(input: ManualFacilityInput) {
   if (!input.name.trim()) {
-    return { error: "O nome da instalação é obrigatório." };
+    return { error: "Facility name is required." };
   }
   if (
     !Number.isFinite(input.latitude) ||
@@ -145,12 +150,12 @@ export async function createManualFacility(input: ManualFacilityInput) {
     input.longitude < -180 ||
     input.longitude > 180
   ) {
-    return { error: "Latitude e longitude válidas são obrigatórias." };
+    return { error: "Valid latitude and longitude are required." };
   }
 
   const source: FacilitySource = "manual";
   if (!FACILITY_SOURCES.includes(source)) {
-    return { error: "Fonte inválida." };
+    return { error: "Invalid source." };
   }
 
   const surfaces = input.surface_types
@@ -186,4 +191,54 @@ export async function createManualFacility(input: ManualFacilityInput) {
   revalidatePath("/quadras");
   revalidatePath("/");
   return { error: null };
+}
+
+export async function saveAndRecalculateScores(form: ScoreSettingsForm) {
+  if (Math.abs(weightTotal(form) - 100) >= 0.1) {
+    return { error: "Component weights must add up to 100%." };
+  }
+  if (form.perCapitaShare < 0 || form.perCapitaShare > 100) {
+    return { error: "Per capita income share must be between 0% and 100%." };
+  }
+  if (form.minPopulation < 0) {
+    return { error: "Minimum population cannot be negative." };
+  }
+  if (form.populationCap <= form.minPopulation) {
+    return {
+      error: "Population saturation cap must be greater than minimum population.",
+    };
+  }
+  if (
+    form.zeroCourtUnderservedScore < 0 ||
+    form.zeroCourtUnderservedScore > 100
+  ) {
+    return { error: "Zero-court underserved score must be between 0 and 100." };
+  }
+
+  const supabase = await requireUser();
+  const { error: updateError } = await supabase
+    .from("score_settings")
+    .update(formToSettings(form))
+    .eq("id", 1);
+
+  if (updateError) return { error: updateError.message };
+
+  const { data, error: rpcError } = await supabase.rpc(
+    "recalculate_market_scores",
+  );
+  if (rpcError) return { error: rpcError.message };
+
+  const payload =
+    data && typeof data === "object" && !Array.isArray(data) ? data : {};
+  const eligibleCities =
+    typeof payload.eligible_cities === "number" ? payload.eligible_cities : 0;
+  const computedAt =
+    typeof payload.computed_at === "string"
+      ? payload.computed_at
+      : new Date().toISOString();
+
+  revalidatePath("/score-setup");
+  revalidatePath("/mercados");
+  revalidatePath("/");
+  return { error: null, eligibleCities, computedAt };
 }

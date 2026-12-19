@@ -20,7 +20,7 @@ import {
   formatDateTime,
   formatSqft,
   formatUsd,
-  formatUsdPrecise,
+  formatUsdMonthly,
   safeHttpUrl,
   toNumber,
 } from "@/lib/format";
@@ -49,16 +49,16 @@ export function ListingsTable({ listings }: { listings: LandListing[] }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 md:grid-cols-5">
-        <Field label="Busca">
+        <Field label="Search">
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Título, cidade, fonte…"
+            placeholder="Title, city, source…"
           />
         </Field>
-        <Field label="Estado">
+        <Field label="State">
           <Select value={state} onChange={(event) => setState(event.target.value)}>
-            <option value="">Todos</option>
+            <option value="">All</option>
             {US_STATES.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.code}
@@ -68,7 +68,7 @@ export function ListingsTable({ listings }: { listings: LandListing[] }) {
         </Field>
         <Field label="Status">
           <Select value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option value="">Todos</option>
+            <option value="">All</option>
             {LISTING_STATUSES.map((item) => (
               <option key={item} value={item}>
                 {LISTING_STATUS_LABELS[item]}
@@ -76,9 +76,9 @@ export function ListingsTable({ listings }: { listings: LandListing[] }) {
             ))}
           </Select>
         </Field>
-        <Field label="Tipo">
+        <Field label="Type">
           <Select value={dealType} onChange={(event) => setDealType(event.target.value)}>
-            <option value="">Todos</option>
+            <option value="">All</option>
             {DEAL_TYPES.map((item) => (
               <option key={item} value={item}>
                 {DEAL_TYPE_LABELS[item]}
@@ -88,7 +88,7 @@ export function ListingsTable({ listings }: { listings: LandListing[] }) {
         </Field>
         <div className="flex items-end">
           <Button type="button" onClick={() => setOpen(true)}>
-            Adicionar terreno
+            Add listing
           </Button>
         </div>
       </div>
@@ -99,22 +99,22 @@ export function ListingsTable({ listings }: { listings: LandListing[] }) {
 
       {listings.length === 0 ? (
         <EmptyState
-          title="Nenhum terreno cadastrado ainda"
-          description="A tabela land_listings está vazia. Os anúncios entram pelo painel ou pelos agentes de busca."
-          hint="Os agentes Grok Bot e scripts de ingestão devem chamar POST /api/ingest/listings com Authorization: Bearer INGEST_API_KEY. Você também pode adicionar um terreno manualmente neste painel."
+          title="No land listings yet"
+          description="The land_listings table is empty. Listings arrive from this dashboard or from search agents."
+          hint="Grok Bot agents and ingest scripts should call POST /api/ingest/listings with Authorization: Bearer INGEST_API_KEY. You can also add a listing manually on this screen."
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
               <tr>
-                <th className="px-3 py-3">Terreno</th>
-                <th className="px-3 py-3">Local</th>
-                <th className="px-3 py-3">Área</th>
-                <th className="px-3 py-3">Preço</th>
+                <th className="px-3 py-3">Listing</th>
+                <th className="px-3 py-3">Location</th>
+                <th className="px-3 py-3">Area</th>
+                <th className="px-3 py-3">Price</th>
                 <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Notas</th>
-                <th className="px-3 py-3">Visto</th>
+                <th className="px-3 py-3">Notes</th>
+                <th className="px-3 py-3">Last seen</th>
               </tr>
             </thead>
             <tbody>
@@ -178,7 +178,7 @@ function ListingRow({
         </p>
         {href ? (
           <a href={href} target="_blank" rel="noreferrer" className="text-xs text-[var(--court)] underline">
-            Abrir anúncio
+            Open listing
           </a>
         ) : null}
       </td>
@@ -191,7 +191,7 @@ function ListingRow({
         <p className="text-xs text-[var(--muted)]">{formatSqft(listing.sqft)}</p>
       </td>
       <td className="px-3 py-3">
-        {formatUsdPrecise(listing.monthly_price_usd)}/mês
+        {formatUsdMonthly(listing.monthly_price_usd)}
         <p className="text-xs text-[var(--muted)]">{formatUsd(listing.sale_price_usd)}</p>
       </td>
       <td className="px-3 py-3">
@@ -225,7 +225,7 @@ function ListingRow({
           disabled={pending}
           onClick={() => onNotes(notes)}
         >
-          Salvar notas
+          Save notes
         </Button>
       </td>
       <td className="px-3 py-3 text-xs text-[var(--muted)]">
@@ -249,9 +249,9 @@ function ManualListingDrawer({
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
       <div className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Novo terreno</h2>
+          <h2 className="text-lg font-semibold">New listing</h2>
           <Button type="button" variant="ghost" onClick={onClose}>
-            Fechar
+            Close
           </Button>
         </div>
         <form
@@ -284,14 +284,14 @@ function ManualListingDrawer({
             });
           }}
         >
-          <Field label="Título">
+          <Field label="Title">
             <Input name="title" required />
           </Field>
-          <Field label="URL de origem (opcional)">
+          <Field label="Source URL (optional)">
             <Input name="source_url" placeholder="https://…" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Tipo">
+            <Field label="Type">
               <Select name="deal_type" defaultValue="ground_lease">
                 {DEAL_TYPES.map((item) => (
                   <option key={item} value={item}>
@@ -310,14 +310,14 @@ function ManualListingDrawer({
               </Select>
             </Field>
           </div>
-          <Field label="Endereço">
+          <Field label="Address">
             <Input name="address" />
           </Field>
           <div className="grid grid-cols-3 gap-3">
-            <Field label="Cidade">
+            <Field label="City">
               <Input name="city" required />
             </Field>
-            <Field label="Estado">
+            <Field label="State">
               <Select name="state_code" defaultValue="TX" required>
                 {US_STATES.map((item) => (
                   <option key={item.code} value={item.code}>
@@ -337,10 +337,10 @@ function ManualListingDrawer({
             <Field label="Sq ft">
               <Input name="sqft" type="number" />
             </Field>
-            <Field label="Preço mensal (USD)">
+            <Field label="Monthly price (USD)">
               <Input name="monthly_price_usd" type="number" step="0.01" />
             </Field>
-            <Field label="Preço de venda (USD)">
+            <Field label="Sale price (USD)">
               <Input name="sale_price_usd" type="number" step="0.01" />
             </Field>
           </div>
@@ -348,7 +348,7 @@ function ManualListingDrawer({
             <Field label="Zoning">
               <Input name="zoning" />
             </Field>
-            <Field label="Quadras estimadas">
+            <Field label="Estimated courts">
               <Input name="fits_courts_estimate" type="number" />
             </Field>
             <Field label="Latitude">
@@ -358,12 +358,12 @@ function ManualListingDrawer({
               <Input name="longitude" type="number" step="any" />
             </Field>
           </div>
-          <Field label="Notas">
+          <Field label="Notes">
             <Textarea name="notes" rows={3} />
           </Field>
           {error ? <p className="text-sm text-red-700">{error}</p> : null}
           <Button type="submit" disabled={pending}>
-            {pending ? "Salvando…" : "Salvar terreno"}
+            {pending ? "Saving…" : "Save listing"}
           </Button>
         </form>
       </div>

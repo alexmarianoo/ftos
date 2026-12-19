@@ -5,9 +5,11 @@ import L from "leaflet";
 import { Popup, useMap } from "react-leaflet";
 import {
   DEAL_TYPE_LABELS,
-  LISTING_STATUS_COLORS,
+  LISTING_MARKER_FILL,
+  LISTING_MARKER_STROKE,
   LISTING_STATUS_LABELS,
   facilityColor,
+  facilityStroke,
   incomeColor,
 } from "@/lib/constants";
 import {
@@ -15,7 +17,7 @@ import {
   formatNumber,
   formatSqft,
   formatUsd,
-  formatUsdPrecise,
+  formatUsdMonthly,
   safeHttpUrl,
 } from "@/lib/format";
 import type { MapCity, MapFacility, MapListing } from "@/lib/types";
@@ -94,7 +96,7 @@ export function CanvasPoints({
         const marker = L.circleMarker([facility.latitude, facility.longitude], {
           renderer,
           radius: 7,
-          color: "#ffffff",
+          color: facilityStroke(facility.source),
           weight: 1,
           fillColor: facilityColor(facility.source),
           fillOpacity: 0.9,
@@ -114,10 +116,9 @@ export function CanvasPoints({
           {
             renderer,
             radius: 8,
-            color: "#ffffff",
+            color: LISTING_MARKER_STROKE,
             weight: 1,
-            fillColor:
-              LISTING_STATUS_COLORS[listing.status as ListingStatus] ?? "#6b7280",
+            fillColor: LISTING_MARKER_FILL,
             fillOpacity: 0.9,
           },
         );
@@ -154,11 +155,11 @@ export function CanvasPoints({
           <p className="font-semibold">
             {city.name}, {city.state_code}
           </p>
-          <p>Condado: {city.county_name ?? "—"}</p>
-          <p>População: {formatNumber(city.population)}</p>
-          <p>Renda per capita: {formatUsd(city.per_capita_income)}</p>
+          <p>County: {city.county_name ?? "—"}</p>
+          <p>Population: {formatNumber(city.population)}</p>
+          <p>Per capita income: {formatUsd(city.per_capita_income)}</p>
           <p>
-            Renda familiar mediana: {formatUsd(city.median_household_income)}
+            Median household income: {formatUsd(city.median_household_income)}
           </p>
         </div>
       </Popup>
@@ -176,28 +177,28 @@ export function CanvasPoints({
         <div className="space-y-1 text-sm">
           <p className="font-semibold">{facility.name}</p>
           <p>
-            Fonte: {facility.source.toUpperCase()} · {facility.city ?? "—"},{" "}
+            Source: {facility.source.toUpperCase()} · {facility.city ?? "—"},{" "}
             {facility.state_code ?? "—"}
           </p>
-          <p>Quadras: {formatNumber(facility.court_count)}</p>
+          <p>Courts: {formatNumber(facility.court_count)}</p>
           <p>
             Indoor / outdoor: {formatNumber(facility.indoor_courts)} /{" "}
             {formatNumber(facility.outdoor_courts)}
           </p>
-          <p>Superfície: {facility.surface_types?.join(", ") || "—"}</p>
+          <p>Surface: {facility.surface_types?.join(", ") || "—"}</p>
           <p>
-            Luzes:{" "}
+            Lights:{" "}
             {facility.has_lights == null
               ? "—"
               : facility.has_lights
-                ? "Sim"
-                : "Não"}{" "}
-            · Pública:{" "}
+                ? "Yes"
+                : "No"}{" "}
+            · Public:{" "}
             {facility.is_public == null
               ? "—"
               : facility.is_public
-                ? "Sim"
-                : "Não"}
+                ? "Yes"
+                : "No"}
           </p>
           {website ? (
             <a
@@ -236,14 +237,14 @@ export function CanvasPoints({
           {formatAcres(listing.acres)} · {formatSqft(listing.sqft)}
         </p>
         <p>
-          Mensal: {formatUsdPrecise(listing.monthly_price_usd)} · Venda:{" "}
+          Monthly: {formatUsdMonthly(listing.monthly_price_usd)} · Sale:{" "}
           {formatUsd(listing.sale_price_usd)}
         </p>
         <p>Zoning: {listing.zoning ?? "—"}</p>
         <p>
-          Estimativa de quadras: {formatNumber(listing.fits_courts_estimate)}
+          Estimated courts: {formatNumber(listing.fits_courts_estimate)}
         </p>
-        {listing.notes ? <p>Notas: {listing.notes}</p> : null}
+        {listing.notes ? <p>Notes: {listing.notes}</p> : null}
         {listingUrl ? (
           <a
             href={listingUrl}
@@ -251,7 +252,7 @@ export function CanvasPoints({
             rel="noreferrer"
             className="text-blue-700 underline"
           >
-            Ver anúncio
+            View listing
           </a>
         ) : null}
       </div>
