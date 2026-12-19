@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { createManualFacility } from "@/app/actions";
+import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import { Badge, Button, EmptyState, Field, Input, Select } from "@/components/ui";
 import {
   FACILITY_SOURCE_LABELS,
@@ -18,6 +19,7 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
   const [source, setSource] = useState("");
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     return facilities.filter((item) => {
@@ -29,18 +31,34 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
     });
   }, [facilities, query, state, source]);
 
+  const pageCount = Math.max(1, Math.ceil(filtered.length / TABLE_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const paged = filtered.slice(
+    (currentPage - 1) * TABLE_PAGE_SIZE,
+    currentPage * TABLE_PAGE_SIZE,
+  );
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 md:grid-cols-4">
         <Field label="Busca">
           <Input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
             placeholder="Nome, cidade…"
           />
         </Field>
         <Field label="Estado">
-          <Select value={state} onChange={(event) => setState(event.target.value)}>
+          <Select
+            value={state}
+            onChange={(event) => {
+              setState(event.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">Todos</option>
             {US_STATES.map((item) => (
               <option key={item.code} value={item.code}>
@@ -50,7 +68,13 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
           </Select>
         </Field>
         <Field label="Fonte">
-          <Select value={source} onChange={(event) => setSource(event.target.value)}>
+          <Select
+            value={source}
+            onChange={(event) => {
+              setSource(event.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">Todas</option>
             {FACILITY_SOURCES.map((item) => (
               <option key={item} value={item}>
@@ -92,7 +116,7 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
               </tr>
             </thead>
             <tbody>
-              {filtered.map((facility) => {
+              {paged.map((facility) => {
                 const href = safeHttpUrl(facility.website);
                 return (
                   <tr key={facility.id} className="border-t border-[var(--line)]">
@@ -144,6 +168,11 @@ export function FacilitiesTable({ facilities }: { facilities: TennisFacility[] }
               })}
             </tbody>
           </table>
+          <TablePager
+            page={currentPage}
+            total={filtered.length}
+            onPageChange={setPage}
+          />
         </div>
       )}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import { EmptyState, Field, Input, Select } from "@/components/ui";
 import { US_STATES } from "@/lib/constants";
 import { formatNumber, formatUsd, toNumber } from "@/lib/format";
@@ -17,6 +18,7 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [minIncome, setMinIncome] = useState("");
+  const [page, setPage] = useState(1);
 
   const ranked = useMemo(() => {
     const min = toNumber(minIncome);
@@ -39,6 +41,13 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
       });
   }, [markets, query, state, minIncome]);
 
+  const pageCount = Math.max(1, Math.ceil(ranked.length / TABLE_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const paged = ranked.slice(
+    (currentPage - 1) * TABLE_PAGE_SIZE,
+    currentPage * TABLE_PAGE_SIZE,
+  );
+
   if (markets.length === 0) {
     return (
       <EmptyState
@@ -55,12 +64,21 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
         <Field label="Cidade">
           <Input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
             placeholder="Filtrar por nome"
           />
         </Field>
         <Field label="Estado">
-          <Select value={state} onChange={(event) => setState(event.target.value)}>
+          <Select
+            value={state}
+            onChange={(event) => {
+              setState(event.target.value);
+              setPage(1);
+            }}
+          >
             <option value="">Todos</option>
             {US_STATES.map((item) => (
               <option key={item.code} value={item.code}>
@@ -73,7 +91,10 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
           <Input
             type="number"
             value={minIncome}
-            onChange={(event) => setMinIncome(event.target.value)}
+            onChange={(event) => {
+              setMinIncome(event.target.value);
+              setPage(1);
+            }}
           />
         </Field>
       </div>
@@ -94,11 +115,12 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
             </tr>
           </thead>
           <tbody>
-            {ranked.map((row, index) => {
+            {paged.map((row, index) => {
               const score = scoreOf(row);
+              const rank = (currentPage - 1) * TABLE_PAGE_SIZE + index + 1;
               return (
                 <tr key={row.id} className="border-t border-[var(--line)]">
-                  <td className="px-3 py-3 text-[var(--muted)]">{index + 1}</td>
+                  <td className="px-3 py-3 text-[var(--muted)]">{rank}</td>
                   <td className="px-3 py-3">
                     <p className="font-medium">
                       {row.name}, {row.state_code}
@@ -121,6 +143,11 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
             })}
           </tbody>
         </table>
+        <TablePager
+          page={currentPage}
+          total={ranked.length}
+          onPageChange={setPage}
+        />
       </div>
     </div>
   );
