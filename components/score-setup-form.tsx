@@ -117,6 +117,30 @@ export function ScoreSetupForm({
 
       <section className="rounded-2xl border border-[var(--line)] bg-white p-5">
         <h2 className="text-base font-semibold text-[var(--ink)]">
+          Court supply / underserved
+        </h2>
+        <label className="mt-4 flex items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={form.includeOsmCourts}
+            onChange={(event) => update("includeOsmCourts", event.target.checked)}
+          />
+          <span>
+            <span className="block text-sm font-medium text-[var(--ink)]">
+              Include OpenStreetMap (OSM) courts in score calculation
+            </span>
+            <span className="mt-1 block text-sm text-[var(--muted)]">
+              When this is off, court supply (`total_courts`, `people_per_court`,
+              and the Underserved score) uses USTA courts only. When it is on,
+              the score uses deduplicated USTA + OSM courts.
+            </span>
+          </span>
+        </label>
+      </section>
+
+      <section className="rounded-2xl border border-[var(--line)] bg-white p-5">
+        <h2 className="text-base font-semibold text-[var(--ink)]">
           Eligibility and scaling
         </h2>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -174,8 +198,11 @@ export function ScoreSetupForm({
             percentiles using the income mix above.
           </li>
           <li>
-            Underserved score ranks people per court. Cities with zero courts
-            receive the zero-court underserved score.
+            Underserved score ranks people per court using{" "}
+            {form.includeOsmCourts
+              ? "USTA + OSM (deduplicated within 150m)"
+              : "USTA only"}
+            . Cities with zero courts receive the zero-court underserved score.
           </li>
           <li>
             Population score scales logarithmically from the minimum population
@@ -197,7 +224,8 @@ export function ScoreSetupForm({
           {formatPercent(45)}, underserved {formatPercent(30)}, population{" "}
           {formatPercent(25)}, land listings {formatPercent(0)}, per capita
           income {formatPercent(60)}, minimum population {formatNumber(5000)},
-          cap {formatNumber(200000)}, and zero-court score {formatNumber(100)}.
+          cap {formatNumber(200000)}, zero-court score {formatNumber(100)}, and
+          OSM courts included.
         </p>
       </section>
 

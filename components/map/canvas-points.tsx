@@ -28,15 +28,6 @@ type SelectedPoint =
   | { kind: "facility"; item: MapFacility }
   | { kind: "listing"; item: MapListing };
 
-function inView(
-  bounds: L.LatLngBounds,
-  latitude: number | null,
-  longitude: number | null,
-) {
-  if (latitude == null || longitude == null) return false;
-  return bounds.contains([latitude, longitude]);
-}
-
 export function CanvasPoints({
   facilities,
   listings,
@@ -54,18 +45,6 @@ export function CanvasPoints({
 }) {
   const map = useMap();
   const [selected, setSelected] = useState<SelectedPoint | null>(null);
-  const [bounds, setBounds] = useState(() => map.getBounds().pad(0.25));
-
-  useEffect(() => {
-    const updateBounds = () => setBounds(map.getBounds().pad(0.25));
-    updateBounds();
-    map.on("moveend", updateBounds);
-    map.on("zoomend", updateBounds);
-    return () => {
-      map.off("moveend", updateBounds);
-      map.off("zoomend", updateBounds);
-    };
-  }, [map]);
 
   useEffect(() => {
     const renderer = L.canvas({ padding: 0.5 });
@@ -73,7 +52,7 @@ export function CanvasPoints({
 
     if (showCities) {
       for (const city of cities) {
-        if (!inView(bounds, city.latitude, city.longitude)) continue;
+        if (city.latitude == null || city.longitude == null) continue;
         const marker = L.circleMarker(
           [city.latitude as number, city.longitude as number],
           {
@@ -92,7 +71,6 @@ export function CanvasPoints({
 
     if (showFacilities) {
       for (const facility of facilities) {
-        if (!inView(bounds, facility.latitude, facility.longitude)) continue;
         const marker = L.circleMarker([facility.latitude, facility.longitude], {
           renderer,
           radius: 7,
@@ -110,7 +88,7 @@ export function CanvasPoints({
 
     if (showListings) {
       for (const listing of listings) {
-        if (!inView(bounds, listing.latitude, listing.longitude)) continue;
+        if (listing.latitude == null || listing.longitude == null) continue;
         const marker = L.circleMarker(
           [listing.latitude as number, listing.longitude as number],
           {
@@ -131,7 +109,6 @@ export function CanvasPoints({
       map.removeLayer(layer);
     };
   }, [
-    bounds,
     cities,
     facilities,
     listings,

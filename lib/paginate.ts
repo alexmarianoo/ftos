@@ -44,5 +44,11 @@ export async function fetchAllRows<T>(
     rows.push(...(page.data ?? []));
   }
 
+  if (rows.length !== total) {
+    throw new Error(
+      `Paginated fetch returned ${rows.length} rows, expected ${total}`,
+    );
+  }
+
   return rows;
 }

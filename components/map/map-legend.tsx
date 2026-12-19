@@ -14,10 +14,12 @@ export function MapLegend({
   showFacilities,
   showListings,
   showCities,
+  courtSource,
 }: {
   showFacilities: boolean;
   showListings: boolean;
   showCities: boolean;
+  courtSource: "all" | "usta" | "osm";
 }) {
   if (!showFacilities && !showListings && !showCities) return null;
 
@@ -27,19 +29,19 @@ export function MapLegend({
         Legend
       </p>
       <ul className="space-y-1.5">
-        {showFacilities ? (
-          <>
-            <LegendItem
-              fill={USTA_MARKER_FILL}
-              stroke={USTA_MARKER_STROKE}
-              label="Tennis Courts (USTA)"
-            />
-            <LegendItem
-              fill={OSM_MARKER_FILL}
-              stroke={OSM_MARKER_STROKE}
-              label="Tennis Courts (OSM)"
-            />
-          </>
+        {showFacilities && courtSource !== "osm" ? (
+          <LegendItem
+            fill={USTA_MARKER_FILL}
+            stroke={USTA_MARKER_STROKE}
+            label="Tennis Courts (USTA)"
+          />
+        ) : null}
+        {showFacilities && courtSource !== "usta" ? (
+          <LegendItem
+            fill={OSM_MARKER_FILL}
+            stroke={OSM_MARKER_STROKE}
+            label="Tennis Courts (OSM)"
+          />
         ) : null}
         {showListings ? (
           <LegendItem

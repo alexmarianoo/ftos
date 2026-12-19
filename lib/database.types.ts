@@ -221,6 +221,7 @@ export type Database = {
           underserved_weight: number;
           updated_at: string;
           zero_court_underserved_score: number;
+          include_osm_courts: boolean;
         };
         Insert: {
           id?: number;
@@ -233,6 +234,7 @@ export type Database = {
           underserved_weight?: number;
           updated_at?: string;
           zero_court_underserved_score?: number;
+          include_osm_courts?: boolean;
         };
         Update: {
           id?: number;
@@ -245,6 +247,7 @@ export type Database = {
           underserved_weight?: number;
           updated_at?: string;
           zero_court_underserved_score?: number;
+          include_osm_courts?: boolean;
         };
         Relationships: [];
       };

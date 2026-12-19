@@ -4,14 +4,14 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { Button, Field, Input, Select } from "@/components/ui";
 import {
-  FACILITY_SOURCE_LABELS,
-  FACILITY_SOURCES,
   LISTING_STATUS_LABELS,
   LISTING_STATUSES,
   US_STATES,
 } from "@/lib/constants";
 import { formatNumber, toNumber } from "@/lib/format";
 import type { MapCity, MapFacility, MapListing } from "@/lib/types";
+
+type CourtSourceFilter = "all" | "usta" | "osm";
 
 const MapCanvas = dynamic(() => import("@/components/map/map-canvas"), {
   ssr: false,
@@ -34,7 +34,7 @@ export function MapPageClient({
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
   const [minIncome, setMinIncome] = useState("");
-  const [facilitySource, setFacilitySource] = useState("");
+  const [facilitySource, setFacilitySource] = useState<CourtSourceFilter>("all");
   const [maxMonthly, setMaxMonthly] = useState("");
   const [status, setStatus] = useState("");
   const [showFacilities, setShowFacilities] = useState(true);
@@ -50,10 +50,19 @@ export function MapPageClient({
       if (city && !(item.city ?? "").toLowerCase().includes(city.toLowerCase())) {
         return false;
       }
-      if (facilitySource && item.source !== facilitySource) return false;
+      if (facilitySource !== "all" && item.source !== facilitySource) return false;
       return true;
     });
   }, [facilities, state, city, facilitySource]);
+
+  const visibleUstaCount = useMemo(
+    () => filteredFacilities.filter((item) => item.source === "usta").length,
+    [filteredFacilities],
+  );
+  const visibleOsmCount = useMemo(
+    () => filteredFacilities.filter((item) => item.source === "osm").length,
+    [filteredFacilities],
+  );
 
   const filteredListings = useMemo(() => {
     const maxPrice = toNumber(maxMonthly);
@@ -121,19 +130,6 @@ export function MapPageClient({
             placeholder="35000"
           />
         </Field>
-        <Field label="Court source">
-          <Select
-            value={facilitySource}
-            onChange={(event) => setFacilitySource(event.target.value)}
-          >
-            <option value="">All</option>
-            {FACILITY_SOURCES.map((source) => (
-              <option key={source} value={source}>
-                {FACILITY_SOURCE_LABELS[source]}
-              </option>
-            ))}
-          </Select>
-        </Field>
         <Field label="Maximum monthly land price (USD)">
           <Input
             type="number"
@@ -166,6 +162,28 @@ export function MapPageClient({
             />
             Tennis Courts
           </label>
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-[var(--panel)] p-1">
+            {(
+              [
+                ["all", "All Sources"],
+                ["usta", "USTA Only"],
+                ["osm", "OSM Only"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={`rounded-md px-2 py-1.5 text-xs ${
+                  facilitySource === value
+                    ? "bg-white font-medium shadow-sm"
+                    : "text-[var(--muted)]"
+                }`}
+                onClick={() => setFacilitySource(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -198,6 +216,8 @@ export function MapPageClient({
 
         <div className="space-y-1 text-xs text-[var(--muted)]">
           <p>Visible courts: {formatNumber(filteredFacilities.length)}</p>
+          <p>USTA courts: {formatNumber(visibleUstaCount)}</p>
+          <p>OSM courts: {formatNumber(visibleOsmCount)}</p>
           <p>Visible listings: {formatNumber(filteredListings.length)}</p>
           <p>Visible cities: {formatNumber(filteredCities.length)}</p>
         </div>
@@ -211,6 +231,7 @@ export function MapPageClient({
           showFacilities={showFacilities}
           showListings={showListings}
           showCities={showCities}
+          courtSource={facilitySource}
           jumpTarget={jumpTarget}
         />
       </div>
