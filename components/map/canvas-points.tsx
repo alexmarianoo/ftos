@@ -5,6 +5,7 @@ import L from "leaflet";
 import { Popup, useMap } from "react-leaflet";
 import {
   DEAL_TYPE_LABELS,
+  CITY_MARKER_STROKE,
   LISTING_MARKER_FILL,
   LISTING_MARKER_STROKE,
   LISTING_STATUS_LABELS,
@@ -58,7 +59,7 @@ export function CanvasPoints({
           {
             renderer,
             radius: 8,
-            color: "#ffffff",
+            color: CITY_MARKER_STROKE,
             weight: 1,
             fillColor: incomeColor(city.per_capita_income),
             fillOpacity: 0.75,
@@ -182,7 +183,7 @@ export function CanvasPoints({
               href={website}
               target="_blank"
               rel="noreferrer"
-              className="text-blue-700 underline"
+              className="text-link underline"
             >
               Website
             </a>
@@ -227,7 +228,7 @@ export function CanvasPoints({
             href={listingUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-blue-700 underline"
+            className="text-link underline"
           >
             View listing
           </a>

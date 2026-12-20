@@ -25,6 +25,62 @@
   --sidebar-width-collapsed: 64px;
   --transition-fast: 150ms;
   --transition-normal: 200ms;
+
+  color-scheme: light;
+  --background: #fafafa;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --primary-hover: #1e40af;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --link: #1d4ed8;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e4e4e7;
+  --input: #71717a;
+  --input-background: #ffffff;
+  --ring: #2563eb;
+
+  --sidebar: #f4f4f5;
+  --sidebar-foreground: #3f3f46;
+  --sidebar-primary: #1d4ed8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dbeafe;
+  --sidebar-accent-foreground: #1e3a8a;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #2563eb;
+
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --success-fg: #166534;
+  --warning: #d97706;
+  --warning-bg: #fef3c7;
+  --warning-fg: #92400e;
+  --error: #dc2626;
+  --error-bg: #fee2e2;
+  --error-fg: #991b1b;
+  --info: #2563eb;
+  --info-bg: #dbeafe;
+  --info-fg: #1e3a8a;
+  --neutral-bg: #f4f4f5;
+  --neutral-fg: #3f3f46;
+
+  --chart-1: #2563eb;
+  --chart-2: #059669;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #e11d48;
+
+  --overlay: rgb(9 9 11 / 0.4);
 }
 
 .dark {
@@ -81,6 +137,8 @@
   --chart-3: #fbbf24;
   --chart-4: #c084fc;
   --chart-5: #fb7185;
+
+  --overlay: rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -128,6 +186,7 @@
   --color-info-fg: var(--info-fg);
   --color-neutral-bg: var(--neutral-bg);
   --color-neutral-fg: var(--neutral-fg);
+  --color-overlay: var(--overlay);
   --font-sans: var(--font-sans);
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
@@ -171,4 +230,19 @@ body {
   width: 100%;
   font-family: inherit;
   background: var(--card);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-overlay);
+}
+
+.leaflet-popup-content {
+  color: var(--popover-foreground);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--muted-foreground);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CITY_MARKER_STROKE,
   LISTING_MARKER_FILL,
   LISTING_MARKER_STROKE,
   OSM_MARKER_FILL,
@@ -54,32 +55,32 @@ export function MapLegend({
           <>
             <LegendItem
               fill={incomeColor(65000)}
-              stroke="#ffffff"
+              stroke={CITY_MARKER_STROKE}
               label="Cities: $60,000+ per capita"
             />
             <LegendItem
               fill={incomeColor(50000)}
-              stroke="#ffffff"
+              stroke={CITY_MARKER_STROKE}
               label="Cities: $45,000–$59,999"
             />
             <LegendItem
               fill={incomeColor(40000)}
-              stroke="#ffffff"
+              stroke={CITY_MARKER_STROKE}
               label="Cities: $35,000–$44,999"
             />
             <LegendItem
               fill={incomeColor(30000)}
-              stroke="#ffffff"
+              stroke={CITY_MARKER_STROKE}
               label="Cities: $25,000–$34,999"
             />
             <LegendItem
               fill={incomeColor(20000)}
-              stroke="#ffffff"
+              stroke={CITY_MARKER_STROKE}
               label="Cities: under $25,000"
             />
             <LegendItem
               fill={incomeColor(null)}
-              stroke="#ffffff"
+              stroke={CITY_MARKER_STROKE}
               label="Cities: income unknown"
             />
           </>

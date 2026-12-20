@@ -1,4 +1,4 @@
-import { EmptyState, Badge, type BadgeTone } from "@/components/ui";
+import { EmptyState, Badge, Table, Td, Th, THead, type BadgeTone } from "@/components/ui";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { AgentRun } from "@/lib/types";
 
@@ -26,43 +26,39 @@ export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
-      <table className="min-w-full text-left text-sm">
-        <thead className="text-xs font-medium text-muted-foreground">
-          <tr>
-            <th className="px-3 py-3">Agent</th>
-            <th className="px-3 py-3">Type</th>
-            <th className="px-3 py-3">Region</th>
-            <th className="px-3 py-3">Status</th>
-            <th className="px-3 py-3">Found</th>
-            <th className="px-3 py-3">Upserts</th>
-            <th className="px-3 py-3">Started</th>
-            <th className="px-3 py-3">Finished</th>
-            <th className="px-3 py-3">Summary</th>
+    <Table>
+      <THead>
+        <tr className="border-b border-border">
+          <Th>Agent</Th>
+          <Th>Type</Th>
+          <Th>Region</Th>
+          <Th>Status</Th>
+          <Th numeric>Found</Th>
+          <Th numeric>Upserts</Th>
+          <Th>Started</Th>
+          <Th>Finished</Th>
+          <Th>Summary</Th>
+        </tr>
+      </THead>
+      <tbody>
+        {runs.map((run) => (
+          <tr key={run.id} className="border-t border-border hover:bg-accent">
+            <Td className="font-medium text-foreground">{run.agent_name}</Td>
+            <Td>{run.run_type}</Td>
+            <Td>{run.region ?? "—"}</Td>
+            <Td>
+              <Badge tone={STATUS_TONES[run.status] ?? "neutral"}>
+                {STATUS_LABELS[run.status] ?? run.status}
+              </Badge>
+            </Td>
+            <Td numeric>{formatNumber(run.items_found)}</Td>
+            <Td numeric>{formatNumber(run.items_upserted)}</Td>
+            <Td className="text-xs text-muted-foreground">{formatDateTime(run.started_at)}</Td>
+            <Td className="text-xs text-muted-foreground">{formatDateTime(run.finished_at)}</Td>
+            <Td className="text-xs text-muted-foreground">{run.summary ?? "—"}</Td>
           </tr>
-        </thead>
-        <tbody>
-          {runs.map((run) => (
-            <tr key={run.id} className="border-t border-border align-top">
-              <td className="px-3 py-3 font-medium">{run.agent_name}</td>
-              <td className="px-3 py-3">{run.run_type}</td>
-              <td className="px-3 py-3">{run.region ?? "—"}</td>
-              <td className="px-3 py-3">
-                <Badge tone={STATUS_TONES[run.status] ?? "neutral"}>
-                  {STATUS_LABELS[run.status] ?? run.status}
-                </Badge>
-              </td>
-              <td className="px-3 py-3">{formatNumber(run.items_found)}</td>
-              <td className="px-3 py-3">{formatNumber(run.items_upserted)}</td>
-              <td className="px-3 py-3 text-xs">{formatDateTime(run.started_at)}</td>
-              <td className="px-3 py-3 text-xs">{formatDateTime(run.finished_at)}</td>
-              <td className="px-3 py-3 text-xs text-muted-foreground">
-                {run.summary ?? "—"}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </Table>
   );
 }

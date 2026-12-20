@@ -176,7 +176,31 @@ Centralizar os tokens no arquivo global de estilos da aplicação. O bloco abaix
 }
 ```
 
-- Aplicar a classe `.dark` ao elemento raiz. Se a aplicação já possuir um provedor de tema, integrar nele; não criar um seletor de tema sem solicitação.
+- Aplicar a classe `.dark` ao elemento raiz. Dark Mode permanece o padrão. Um seletor Dark Mode on/off pode alternar para o tema claro abaixo; a escolha persiste em `localStorage` e deve ser aplicada antes da primeira pintura.
+
+### 3.4. Tema claro
+
+Quando Dark Mode estiver desligado, usar estes tokens de alto contraste. Os tokens escuros da seção 3.3 não mudam.
+
+| Token | Valor |
+|---|---|
+| background | #FAFAFA |
+| foreground | #09090B |
+| card | #FFFFFF |
+| popover | #FFFFFF |
+| secondary / muted / accent | #F4F4F5 |
+| muted-foreground | #52525B |
+| primary | #1D4ED8 |
+| primary-foreground | #FFFFFF |
+| primary-hover | #1E40AF |
+| link | #1D4ED8 |
+| border | #E4E4E7 |
+| input | #71717A |
+| input-background | #FFFFFF |
+| ring | #2563EB |
+| sidebar | #F4F4F5 |
+| sidebar-accent | #DBEAFE |
+| sidebar-accent-foreground | #1E3A8A |
 - Preferir classes semânticas como `bg-background`, `text-foreground`, `border-border`, `bg-primary` e `text-muted-foreground`.
 - Em uma configuração Tailwind v4, mapear as variáveis para os namespaces `--color-*` do tema quando não estiverem mapeadas. Em configurações v3 que utilizam `hsl(var(--token))`, converter os valores para canais HSL ou ajustar o mapeamento para usar cores completas. Nunca combinar um hexadecimal com um wrapper HSL incompatível.
 - Independentemente do cálculo de radius da versão instalada, garantir 12px efetivos para cards e 8px para botões/inputs mediante variantes ou tokens explícitos.

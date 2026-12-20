@@ -169,11 +169,16 @@ export function Badge({
 
 export function Table({
   className = "",
+  bare = false,
   ...props
-}: TableHTMLAttributes<HTMLTableElement>) {
+}: TableHTMLAttributes<HTMLTableElement> & { bare?: boolean }) {
+  const table = (
+    <table className={`min-w-full text-left text-sm ${className}`} {...props} />
+  );
+  if (bare) return table;
   return (
     <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
-      <table className={`min-w-full text-left text-sm ${className}`} {...props} />
+      {table}
     </div>
   );
 }
@@ -226,7 +231,7 @@ export function Sheet({
   children: ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
+    <div className="fixed inset-0 z-50 flex justify-end bg-overlay">
       <button
         type="button"
         className="h-full flex-1 cursor-default"

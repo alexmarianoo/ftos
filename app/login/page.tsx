@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, Field, Input } from "@/components/ui";
 import { NOT_APPROVED_MESSAGE, hasApprovedAccess } from "@/lib/approved-access";
 import { safeInternalPath } from "@/lib/format";
@@ -72,7 +73,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md rounded-[var(--radius-card)] border border-border bg-card p-8">
         <div className="mb-6 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] bg-primary text-sm font-semibold text-primary-foreground">

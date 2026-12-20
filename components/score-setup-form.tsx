@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Field, Input } from "@/components/ui";
+import { Badge, Button, Field, Input } from "@/components/ui";
 import { formatDateTime, formatNumber, formatPercent } from "@/lib/format";
 import {
   defaultScoreForm,
@@ -119,7 +119,7 @@ export function ScoreSetupForm({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="max-w-4xl space-y-5">
       <section className="rounded-[var(--radius-card)] border border-border bg-card p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -130,15 +130,9 @@ export function ScoreSetupForm({
               These four weights must add up to 100%.
             </p>
           </div>
-          <div
-            className={`rounded-full px-3 py-1 text-sm font-medium ${
-              weightsValid
-                ? "bg-success-bg text-success-fg"
-                : "bg-warning-bg text-warning-fg"
-            }`}
-          >
+          <Badge tone={weightsValid ? "success" : "warning"}>
             Total: {formatPercent(total, 2)}
-          </div>
+          </Badge>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <PercentField
