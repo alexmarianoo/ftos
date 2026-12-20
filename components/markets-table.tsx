@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
-import { EmptyState, Field, Input, Select } from "@/components/ui";
+import { EmptyState, Field, Input, Select, Table, Td, Th, THead } from "@/components/ui";
 import { US_STATES } from "@/lib/constants";
 import { formatNumber, formatUsd, toNumber } from "@/lib/format";
 import type { MarketRow, MarketScore } from "@/lib/types";
@@ -59,8 +59,8 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-3 rounded-[var(--radius-card)] border border-border bg-card p-4 md:grid-cols-3">
+    <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <Field label="City">
           <Input
             value={query}
@@ -99,50 +99,52 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
         </Field>
       </div>
 
-      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
-        <table className="min-w-full text-left text-sm">
-          <thead className="text-xs font-medium text-muted-foreground">
-            <tr>
-              <th className="px-3 py-3">#</th>
-              <th className="px-3 py-3">City</th>
-              <th className="px-3 py-3">Population</th>
-              <th className="px-3 py-3">Per capita income</th>
-              <th className="px-3 py-3">Household income</th>
-              <th className="px-3 py-3">Facilities</th>
-              <th className="px-3 py-3">Courts</th>
-              <th className="px-3 py-3">People / court</th>
-              <th className="px-3 py-3">Score</th>
+      <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-card">
+        <Table bare>
+          <THead>
+            <tr className="border-b border-border">
+              <Th numeric>#</Th>
+              <Th>City</Th>
+              <Th numeric>Population</Th>
+              <Th numeric>Per capita income</Th>
+              <Th numeric>Household income</Th>
+              <Th numeric>Facilities</Th>
+              <Th numeric>Courts</Th>
+              <Th numeric>People / court</Th>
+              <Th numeric>Score</Th>
             </tr>
-          </thead>
+          </THead>
           <tbody>
             {paged.map((row, index) => {
               const score = scoreOf(row);
               const rank = (currentPage - 1) * TABLE_PAGE_SIZE + index + 1;
               return (
-                <tr key={row.id} className="border-t border-border">
-                  <td className="px-3 py-3 tabular-nums text-muted-foreground">{rank}</td>
-                  <td className="px-3 py-3">
-                    <p className="font-medium">
+                <tr key={row.id} className="border-t border-border hover:bg-accent">
+                  <Td numeric className="text-muted-foreground">
+                    {rank}
+                  </Td>
+                  <Td>
+                    <p className="font-medium text-foreground">
                       {row.name}, {row.state_code}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {row.county_name ?? "—"}
                     </p>
-                  </td>
-                  <td className="px-3 py-3">{formatNumber(row.population)}</td>
-                  <td className="px-3 py-3">{formatUsd(row.per_capita_income)}</td>
-                  <td className="px-3 py-3">{formatUsd(row.median_household_income)}</td>
-                  <td className="px-3 py-3">{formatNumber(score?.total_facilities)}</td>
-                  <td className="px-3 py-3">{formatNumber(score?.total_courts)}</td>
-                  <td className="px-3 py-3">{formatNumber(score?.people_per_court, 1)}</td>
-                  <td className="px-3 py-3 font-semibold tabular-nums text-foreground">
+                  </Td>
+                  <Td numeric>{formatNumber(row.population)}</Td>
+                  <Td numeric>{formatUsd(row.per_capita_income)}</Td>
+                  <Td numeric>{formatUsd(row.median_household_income)}</Td>
+                  <Td numeric>{formatNumber(score?.total_facilities)}</Td>
+                  <Td numeric>{formatNumber(score?.total_courts)}</Td>
+                  <Td numeric>{formatNumber(score?.people_per_court, 1)}</Td>
+                  <Td numeric className="font-semibold text-foreground">
                     {formatNumber(score?.opportunity_score, 2)}
-                  </td>
+                  </Td>
                 </tr>
               );
             })}
           </tbody>
-        </table>
+        </Table>
         <TablePager
           page={currentPage}
           total={ranked.length}

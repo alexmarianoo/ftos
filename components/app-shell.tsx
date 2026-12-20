@@ -16,6 +16,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV = [
   { href: "/", label: "Map", icon: Map },
@@ -125,6 +126,9 @@ export function AppShell({
         ) : null}
         <SidebarNav pathname={pathname} collapsed={collapsed} />
         <div className="border-t border-sidebar-border p-4">
+          <div className={collapsed ? "mb-3 flex justify-center" : "mb-3"}>
+            <ThemeToggle compact={collapsed} />
+          </div>
           {collapsed ? null : (
             <p className="truncate text-xs text-sidebar-foreground">{email ?? "Signed in"}</p>
           )}
@@ -153,18 +157,21 @@ export function AppShell({
             <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
           <p className="text-sm font-semibold">Fast Tennis OS</p>
-          <form action="/auth/signout" method="post">
-            <button type="submit" className="text-sm text-muted-foreground">
-              Sign out
-            </button>
-          </form>
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact />
+            <form action="/auth/signout" method="post">
+              <button type="submit" className="text-sm text-muted-foreground">
+                Sign out
+              </button>
+            </form>
+          </div>
         </header>
 
         {mobileOpen ? (
           <div className="fixed inset-0 z-50 lg:hidden">
             <button
               type="button"
-              className="absolute inset-0 bg-black/50"
+              className="absolute inset-0 bg-overlay"
               aria-label="Close navigation"
               onClick={() => setMobileOpen(false)}
             />
@@ -190,6 +197,9 @@ export function AppShell({
                 collapsed={false}
                 onNavigate={() => setMobileOpen(false)}
               />
+              <div className="border-t border-sidebar-border p-4">
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         ) : null}

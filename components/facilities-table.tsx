@@ -3,7 +3,19 @@
 import { useMemo, useState, useTransition } from "react";
 import { createManualFacility } from "@/app/actions";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
-import { Badge, Button, EmptyState, Field, Input, Select } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Field,
+  Input,
+  Select,
+  Sheet,
+  Table,
+  Td,
+  Th,
+  THead,
+} from "@/components/ui";
 import {
   FACILITY_SOURCE_LABELS,
   FACILITY_SOURCES,
@@ -38,59 +50,61 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
   );
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-3 rounded-[var(--radius-card)] border border-border bg-card p-4 md:grid-cols-4">
-        <Field label="Search">
-          <Input
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(1);
-            }}
-            placeholder="Name, city…"
-          />
-        </Field>
-        <Field label="State">
-          <Select
-            value={state}
-            onChange={(event) => {
-              setState(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All</option>
-            {US_STATES.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.code}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Source">
-          <Select
-            value={source}
-            onChange={(event) => {
-              setSource(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All</option>
-            {FACILITY_SOURCES.map((item) => (
-              <option key={item} value={item}>
-                {FACILITY_SOURCE_LABELS[item]}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <div className="flex items-end">
-          <Button type="button" onClick={() => setOpen(true)}>
-            Add court
-          </Button>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <Field label="Search">
+            <Input
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Name, city…"
+            />
+          </Field>
+          <Field label="State">
+            <Select
+              value={state}
+              onChange={(event) => {
+                setState(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All</option>
+              {US_STATES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.code}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Source">
+            <Select
+              value={source}
+              onChange={(event) => {
+                setSource(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All</option>
+              {FACILITY_SOURCES.map((item) => (
+                <option key={item} value={item}>
+                  {FACILITY_SOURCE_LABELS[item]}
+                </option>
+              ))}
+            </Select>
+          </Field>
         </div>
+        <Button type="button" onClick={() => setOpen(true)}>
+          Add court
+        </Button>
       </div>
 
       {message ? (
-        <p className="text-sm text-muted-foreground">{message}</p>
+        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+          {message}
+        </p>
       ) : null}
 
       {facilities.length === 0 ? (
@@ -100,27 +114,27 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
           hint="Run the Census/USTA/OSM sync agents or scripts. Each run should record a row in agent_runs via POST /api/ingest/runs. You can also add a facility manually."
         />
       ) : (
-        <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
-          <table className="min-w-full text-left text-sm">
-            <thead className="text-xs font-medium text-muted-foreground">
-              <tr>
-                <th className="px-3 py-3">Facility</th>
-                <th className="px-3 py-3">Source</th>
-                <th className="px-3 py-3">Location</th>
-                <th className="px-3 py-3">Courts</th>
-                <th className="px-3 py-3">Indoor / outdoor</th>
-                <th className="px-3 py-3">Surface</th>
-                <th className="px-3 py-3">Lights</th>
-                <th className="px-3 py-3">Access</th>
+        <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-card">
+          <Table bare>
+            <THead>
+              <tr className="border-b border-border">
+                <Th>Facility</Th>
+                <Th>Source</Th>
+                <Th>Location</Th>
+                <Th numeric>Courts</Th>
+                <Th numeric>Indoor / outdoor</Th>
+                <Th>Surface</Th>
+                <Th>Lights</Th>
+                <Th>Access</Th>
               </tr>
-            </thead>
+            </THead>
             <tbody>
               {paged.map((facility) => {
                 const href = safeHttpUrl(facility.website);
                 return (
-                  <tr key={facility.id} className="border-t border-border">
-                    <td className="px-3 py-3">
-                      <p className="font-medium">{facility.name}</p>
+                  <tr key={facility.id} className="border-t border-border hover:bg-accent">
+                    <Td>
+                      <p className="font-medium text-foreground">{facility.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {facility.facility_type ?? "—"}
                       </p>
@@ -134,39 +148,37 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
                           Website
                         </a>
                       ) : null}
-                    </td>
-                    <td className="px-3 py-3">
+                    </Td>
+                    <Td>
                       <Badge tone={facility.source === "usta" ? "info" : "neutral"}>
                         {FACILITY_SOURCE_LABELS[facility.source as FacilitySource] ??
                           facility.source}
                       </Badge>
-                    </td>
-                    <td className="px-3 py-3">
+                    </Td>
+                    <Td>
                       {facility.city ?? "—"}, {facility.state_code ?? "—"}
                       <p className="text-xs text-muted-foreground">{facility.address ?? "—"}</p>
-                    </td>
-                    <td className="px-3 py-3">{formatNumber(facility.court_count)}</td>
-                    <td className="px-3 py-3">
+                    </Td>
+                    <Td numeric>{formatNumber(facility.court_count)}</Td>
+                    <Td numeric>
                       {formatNumber(facility.indoor_courts)} / {formatNumber(facility.outdoor_courts)}
-                    </td>
-                    <td className="px-3 py-3">
-                      {facility.surface_types?.join(", ") || "—"}
-                    </td>
-                    <td className="px-3 py-3">
+                    </Td>
+                    <Td>{facility.surface_types?.join(", ") || "—"}</Td>
+                    <Td>
                       {facility.has_lights == null ? "—" : facility.has_lights ? "Yes" : "No"}
-                    </td>
-                    <td className="px-3 py-3">
+                    </Td>
+                    <Td>
                       {facility.is_public == null
                         ? "—"
                         : facility.is_public
                           ? "Public"
                           : "Private"}
-                    </td>
+                    </Td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </Table>
           <TablePager
             page={currentPage}
             total={filtered.length}
@@ -199,14 +211,7 @@ function ManualFacilityDrawer({
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-      <div className="h-full w-full max-w-lg overflow-y-auto border-l border-border bg-popover p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">New facility</h2>
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Close
-          </Button>
-        </div>
+    <Sheet title="New facility" onClose={onClose}>
         <form
           className="space-y-3"
           onSubmit={(event) => {
@@ -313,7 +318,6 @@ function ManualFacilityDrawer({
             {pending ? "Saving…" : "Save facility"}
           </Button>
         </form>
-      </div>
-    </div>
+    </Sheet>
   );
 }

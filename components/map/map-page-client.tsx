@@ -189,7 +189,7 @@ export function MapPageClient() {
             />
             Tennis Courts
           </label>
-          <div className="grid grid-cols-3 gap-1 rounded-[var(--radius-control)] bg-muted p-1">
+          <div className="grid grid-cols-3 gap-1 rounded-[var(--radius-control)] border border-border bg-muted p-1">
             {(
               [
                 ["all", "All Sources"],
@@ -200,7 +200,7 @@ export function MapPageClient() {
               <button
                 key={value}
                 type="button"
-                className={`rounded-md px-2 py-1.5 text-xs ${
+                className={`rounded-[var(--radius-badge)] px-2 py-1.5 text-xs ${
                   facilitySource === value
                     ? "bg-card font-medium text-foreground"
                     : "text-muted-foreground"

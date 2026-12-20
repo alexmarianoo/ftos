@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SupabaseConfigProvider } from "@/components/supabase-config-provider";
 import { getPublicSupabaseConfig } from "@/lib/supabase/env";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({
@@ -22,7 +23,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const config = getPublicSupabaseConfig();
 
   return (
-    <html lang="en" className={`dark ${inter.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`dark ${inter.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full bg-background text-foreground">
         <SupabaseConfigProvider config={config}>{children}</SupabaseConfigProvider>
       </body>
