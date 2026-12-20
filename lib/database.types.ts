@@ -54,6 +54,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      approved_users: {
+        Row: {
+          created_at: string;
+          email: string | null;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          email?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       cities: {
         Row: {
           census_year: number | null;
@@ -395,6 +413,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      is_approved_user: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       recalculate_market_scores: {
         Args: Record<PropertyKey, never>;
         Returns: Json;

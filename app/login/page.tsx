@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Field, Input } from "@/components/ui";
+import { NOT_APPROVED_MESSAGE, hasApprovedAccess } from "@/lib/approved-access";
 import { safeInternalPath } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 
@@ -20,13 +21,21 @@ function translateAuthError(message: string) {
   return message;
 }
 
+function messageFromQuery(error: string | null) {
+  if (error === "not_approved") return NOT_APPROVED_MESSAGE;
+  if (error === "auth") return "Sign-in could not be completed. Try again.";
+  return null;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = safeInternalPath(searchParams.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(
+    messageFromQuery(searchParams.get("error")),
+  );
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -36,11 +45,20 @@ export default function LoginPage() {
 
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setPending(false);
     if (error) {
+      setPending(false);
       setMessage(translateAuthError(error.message));
       return;
     }
+
+    if (!(await hasApprovedAccess(supabase))) {
+      await supabase.auth.signOut();
+      setPending(false);
+      setMessage(NOT_APPROVED_MESSAGE);
+      return;
+    }
+
+    setPending(false);
     router.replace(nextPath);
     router.refresh();
   }

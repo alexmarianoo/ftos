@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { hasApprovedAccess, NOT_APPROVED_MESSAGE } from "@/lib/approved-access";
 import { geographyPoint } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { DealType, FacilitySource, ListingStatus } from "@/lib/types";
@@ -11,6 +12,9 @@ async function requireUser() {
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) {
     throw new Error("Your session expired. Sign in again.");
+  }
+  if (!(await hasApprovedAccess(supabase))) {
+    throw new Error(NOT_APPROVED_MESSAGE);
   }
   return supabase;
 }

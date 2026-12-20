@@ -119,6 +119,30 @@ create table if not exists public.agent_runs (
   finished_at timestamptz
 );
 
+create table if not exists public.approved_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  created_at timestamptz not null default now()
+);
+
+create or replace function public.is_approved_user()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.approved_users
+    where user_id = auth.uid()
+  );
+$$;
+
+revoke all on function public.is_approved_user() from public;
+revoke all on function public.is_approved_user() from anon;
+grant execute on function public.is_approved_user() to authenticated;
+
 create trigger trg_cities_updated_at
   before update on public.cities
   for each row execute function public.set_updated_at();
@@ -150,34 +174,46 @@ alter table public.tennis_facilities enable row level security;
 alter table public.land_listings enable row level security;
 alter table public.market_scores enable row level security;
 alter table public.agent_runs enable row level security;
+alter table public.approved_users enable row level security;
 
-create policy "Authenticated users can read cities"
-  on public.cities for select to authenticated using (true);
+create policy "Users can check own approved status"
+  on public.approved_users for select to authenticated
+  using (user_id = (select auth.uid()));
 
-create policy "Authenticated users can read tennis facilities"
-  on public.tennis_facilities for select to authenticated using (true);
+create policy "Approved users can read cities"
+  on public.cities for select to authenticated
+  using ((select public.is_approved_user()));
 
-create policy "Authenticated users can insert tennis facilities"
-  on public.tennis_facilities for insert to authenticated with check ((select auth.uid()) is not null);
+create policy "Approved users can read tennis facilities"
+  on public.tennis_facilities for select to authenticated
+  using ((select public.is_approved_user()));
 
-create policy "Authenticated users can update tennis facilities"
+create policy "Approved users can insert tennis facilities"
+  on public.tennis_facilities for insert to authenticated
+  with check ((select public.is_approved_user()));
+
+create policy "Approved users can update tennis facilities"
   on public.tennis_facilities for update to authenticated
-  using ((select auth.uid()) is not null)
-  with check ((select auth.uid()) is not null);
+  using ((select public.is_approved_user()))
+  with check ((select public.is_approved_user()));
 
-create policy "Authenticated users can read land listings"
-  on public.land_listings for select to authenticated using (true);
+create policy "Approved users can read land listings"
+  on public.land_listings for select to authenticated
+  using ((select public.is_approved_user()));
 
-create policy "Authenticated users can insert land listings"
-  on public.land_listings for insert to authenticated with check ((select auth.uid()) is not null);
+create policy "Approved users can insert land listings"
+  on public.land_listings for insert to authenticated
+  with check ((select public.is_approved_user()));
 
-create policy "Authenticated users can update land listings"
+create policy "Approved users can update land listings"
   on public.land_listings for update to authenticated
-  using ((select auth.uid()) is not null)
-  with check ((select auth.uid()) is not null);
+  using ((select public.is_approved_user()))
+  with check ((select public.is_approved_user()));
 
-create policy "Authenticated users can read market scores"
-  on public.market_scores for select to authenticated using (true);
+create policy "Approved users can read market scores"
+  on public.market_scores for select to authenticated
+  using ((select public.is_approved_user()));
 
-create policy "Authenticated users can read agent runs"
-  on public.agent_runs for select to authenticated using (true);
+create policy "Approved users can read agent runs"
+  on public.agent_runs for select to authenticated
+  using ((select public.is_approved_user()));

@@ -11,6 +11,7 @@ import {
   weightTotal,
   type ScoreSettingsForm,
 } from "@/lib/score-settings";
+import { hasApprovedAccess, NOT_APPROVED_MESSAGE } from "@/lib/approved-access";
 import { createClient } from "@/lib/supabase/client";
 
 export function ScoreSetupForm({
@@ -56,6 +57,10 @@ export function ScoreSetupForm({
         await supabase.auth.getClaims();
       if (claimsError || !claimsData?.claims) {
         setError("Your session expired. Sign in again.");
+        return;
+      }
+      if (!(await hasApprovedAccess(supabase))) {
+        setError(NOT_APPROVED_MESSAGE);
         return;
       }
 

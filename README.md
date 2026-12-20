@@ -36,8 +36,10 @@ cp .env.example .env.local
 2. Preencha as variáveis. A URL e a chave publicável do projeto **Fast Tennis OS** (`nawzndifhmcezdceqxer`) vêm do dashboard do Supabase. **Não commite** `.env.local` nem qualquer secret.
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://nawzndifhmcezdceqxer.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_URL=https://nawzndifhmcezdceqxer.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+NEXT_PUBLIC_SUPABASE_URL=        # fallback local se SUPABASE_URL não estiver definido
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=   # fallback legado, opcional se a publishable key existir
 SUPABASE_SERVICE_ROLE_KEY=       # somente servidor, rotas de ingestão
 INGEST_API_KEY=                  # segredo compartilhado com agentes e scripts
@@ -54,7 +56,7 @@ npm run dev
 
 ## Banco de dados
 
-O schema PostGIS já está aplicado no projeto Supabase. O arquivo [`supabase/migrations/0001_init_fast_tennis_os.sql`](supabase/migrations/0001_init_fast_tennis_os.sql) espelha esse schema para o repositório permanecer sincronizado.
+O schema PostGIS já está aplicado no projeto Supabase. Os arquivos em [`supabase/migrations/`](supabase/migrations/) espelham esse schema para o repositório permanecer sincronizado.
 
 Tabelas em `public`:
 
@@ -63,8 +65,10 @@ Tabelas em `public`:
 - `land_listings`
 - `market_scores`
 - `agent_runs`
+- `score_settings`
+- `approved_users`
 
-RLS está ativo. Usuários autenticados leem as cinco tabelas e podem inserir/atualizar `tennis_facilities` e `land_listings`.
+RLS está ativo. Só contas listadas em `approved_users` leem as tabelas de negócio e podem inserir/atualizar `tennis_facilities`, `land_listings` e `score_settings`. Cada usuário autenticado pode ler apenas a própria linha em `approved_users`.
 
 ## Como os dados entram
 
@@ -138,4 +142,5 @@ npm run start
 
 - Nunca exponha `SUPABASE_SERVICE_ROLE_KEY` ou `INGEST_API_KEY` no browser.
 - A chave publicável / anon é pública por desenho e depende de RLS.
+- Contas autenticadas que não estão em `approved_users` são recusadas no login e nas rotas internas.
 - Redirects pós-login aceitam apenas caminhos internos.
