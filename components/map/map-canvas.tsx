@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import { CanvasPoints } from "@/components/map/canvas-points";
 import { MapLegend } from "@/components/map/map-legend";
@@ -12,7 +12,6 @@ import {
   US_CENTER,
   US_ZOOM,
 } from "@/lib/constants";
-import { isDarkTheme } from "@/lib/theme";
 import type { MapCity, MapFacility, MapListing } from "@/lib/types";
 
 type JumpTarget = "us" | "dfw" | "texas" | null;
@@ -48,15 +47,6 @@ export default function MapCanvas({
   courtSource: "all" | "usta" | "osm";
   jumpTarget: JumpTarget;
 }) {
-  const dark = useSyncExternalStore(
-    (onStoreChange) => {
-      window.addEventListener("ftos-theme", onStoreChange);
-      return () => window.removeEventListener("ftos-theme", onStoreChange);
-    },
-    isDarkTheme,
-    () => true,
-  );
-
   return (
     <div className="relative h-full w-full">
       <MapContainer
@@ -67,13 +57,9 @@ export default function MapCanvas({
         preferCanvas
       >
         <TileLayer
-          key={dark ? "dark" : "light"}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url={
-            dark
-              ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-              : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          }
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxZoom={19}
         />
         <MapJumper target={jumpTarget} />
         <CanvasPoints
