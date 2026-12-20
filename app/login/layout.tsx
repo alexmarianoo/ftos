@@ -5,5 +5,5 @@ export default function LoginLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <Suspense fallback={<div className="min-h-screen bg-[var(--navy)]" />}>{children}</Suspense>;
+  return <Suspense fallback={<div className="min-h-screen bg-background" />}>{children}</Suspense>;
 }

@@ -1,54 +1,54 @@
-import { EmptyState, Badge } from "@/components/ui";
+import { EmptyState, Badge, type BadgeTone } from "@/components/ui";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { AgentRun } from "@/lib/types";
 
-const STATUS_COLORS: Record<string, string> = {
-  running: "#c9842a",
-  completed: "#1f8a4c",
-  failed: "#b42318",
+const STATUS_TONES: Record<string, BadgeTone> = {
+  running: "warning",
+  completed: "success",
+  failed: "error",
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  running: "Em execução",
-  completed: "Concluído",
-  failed: "Falhou",
+  running: "Running",
+  completed: "Completed",
+  failed: "Failed",
 };
 
 export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
   if (runs.length === 0) {
     return (
       <EmptyState
-        title="Nenhuma execução de agente registrada"
-        description="A tabela agent_runs ainda está vazia. Esta tela monitora buscas de terrenos e syncs Census/USTA/OSM."
-        hint="Os agentes devem chamar POST /api/ingest/runs no início e no fim de cada execução, com Authorization: Bearer INGEST_API_KEY. O endpoint de listings também pode gravar um run junto com o lote."
+        title="No agent runs recorded yet"
+        description="The agent_runs table is still empty. This screen monitors land searches and Census/USTA/OSM syncs."
+        hint="Agents should call POST /api/ingest/runs at the start and end of each run with Authorization: Bearer INGEST_API_KEY. The listings endpoint can also record a run with the batch."
       />
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
+    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
       <table className="min-w-full text-left text-sm">
-        <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
+        <thead className="text-xs font-medium text-muted-foreground">
           <tr>
-            <th className="px-3 py-3">Agente</th>
-            <th className="px-3 py-3">Tipo</th>
-            <th className="px-3 py-3">Região</th>
+            <th className="px-3 py-3">Agent</th>
+            <th className="px-3 py-3">Type</th>
+            <th className="px-3 py-3">Region</th>
             <th className="px-3 py-3">Status</th>
-            <th className="px-3 py-3">Encontrados</th>
+            <th className="px-3 py-3">Found</th>
             <th className="px-3 py-3">Upserts</th>
-            <th className="px-3 py-3">Início</th>
-            <th className="px-3 py-3">Fim</th>
-            <th className="px-3 py-3">Resumo</th>
+            <th className="px-3 py-3">Started</th>
+            <th className="px-3 py-3">Finished</th>
+            <th className="px-3 py-3">Summary</th>
           </tr>
         </thead>
         <tbody>
           {runs.map((run) => (
-            <tr key={run.id} className="border-t border-[var(--line)] align-top">
+            <tr key={run.id} className="border-t border-border align-top">
               <td className="px-3 py-3 font-medium">{run.agent_name}</td>
               <td className="px-3 py-3">{run.run_type}</td>
               <td className="px-3 py-3">{run.region ?? "—"}</td>
               <td className="px-3 py-3">
-                <Badge color={STATUS_COLORS[run.status] ?? "#334155"}>
+                <Badge tone={STATUS_TONES[run.status] ?? "neutral"}>
                   {STATUS_LABELS[run.status] ?? run.status}
                 </Badge>
               </td>
@@ -56,7 +56,7 @@ export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
               <td className="px-3 py-3">{formatNumber(run.items_upserted)}</td>
               <td className="px-3 py-3 text-xs">{formatDateTime(run.started_at)}</td>
               <td className="px-3 py-3 text-xs">{formatDateTime(run.finished_at)}</td>
-              <td className="px-3 py-3 text-xs text-[var(--muted)]">
+              <td className="px-3 py-3 text-xs text-muted-foreground">
                 {run.summary ?? "—"}
               </td>
             </tr>

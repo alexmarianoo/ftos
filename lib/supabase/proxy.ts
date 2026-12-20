@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/supabase/env";
+import { hasApprovedAccess } from "@/lib/approved-access";
+import { getPublicSupabaseConfig } from "@/lib/supabase/env";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
 
@@ -14,15 +15,35 @@ function isIngestPath(pathname: string) {
   return pathname.startsWith("/api/ingest");
 }
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+function redirectToLogin(request: NextRequest, error?: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = "/login";
+  url.search = "";
+  if (error) {
+    url.searchParams.set("error", error);
+  } else if (request.nextUrl.pathname !== "/login") {
+    url.searchParams.set("next", request.nextUrl.pathname);
+  }
+  return NextResponse.redirect(url);
+}
 
-  const supabase = createServerClient(
-    getSupabaseUrl(),
-    getSupabasePublishableKey(),
-    {
+export async function updateSession(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  try {
+    const config = getPublicSupabaseConfig();
+    if (!config) {
+      if (isPublicPath(pathname) || isIngestPath(pathname)) {
+        return NextResponse.next({ request });
+      }
+      return redirectToLogin(request, "config");
+    }
+
+    let supabaseResponse = NextResponse.next({
+      request,
+    });
+
+    const supabase = createServerClient(config.url, config.publishableKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -42,31 +63,44 @@ export async function updateSession(request: NextRequest) {
           );
         },
       },
-    },
-  );
+    });
 
-  // Do not run code between createServerClient and supabase.auth.getClaims().
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
-  const { pathname } = request.nextUrl;
+    // Do not run code between createServerClient and supabase.auth.getClaims().
+    const { data } = await supabase.auth.getClaims();
+    const user = data?.claims;
 
-  if (isIngestPath(pathname)) {
+    if (isIngestPath(pathname)) {
+      return supabaseResponse;
+    }
+
+    if (!user && !isPublicPath(pathname)) {
+      return redirectToLogin(request);
+    }
+
+    if (user) {
+      const approved = await hasApprovedAccess(supabase);
+      if (!approved) {
+        await supabase.auth.signOut();
+        const redirectResponse = redirectToLogin(request, "not_approved");
+        supabaseResponse.cookies.getAll().forEach((cookie) => {
+          redirectResponse.cookies.set(cookie);
+        });
+        return redirectResponse;
+      }
+    }
+
+    if (user && pathname === "/login") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+
     return supabaseResponse;
+  } catch {
+    if (isPublicPath(pathname) || isIngestPath(pathname)) {
+      return NextResponse.next({ request });
+    }
+    return redirectToLogin(request, "config");
   }
-
-  if (!user && !isPublicPath(pathname)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
-  }
-
-  if (user && pathname === "/login") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  return supabaseResponse;
 }

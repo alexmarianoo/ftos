@@ -54,6 +54,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      approved_users: {
+        Row: {
+          created_at: string;
+          email: string | null;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          email?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       cities: {
         Row: {
           census_year: number | null;
@@ -209,6 +227,48 @@ export type Database = {
           },
         ];
       };
+      score_settings: {
+        Row: {
+          id: number;
+          income_weight: number;
+          land_listings_weight: number;
+          min_population: number;
+          per_capita_share: number;
+          population_cap: number;
+          population_weight: number;
+          underserved_weight: number;
+          updated_at: string;
+          zero_court_underserved_score: number;
+          include_osm_courts: boolean;
+        };
+        Insert: {
+          id?: number;
+          income_weight?: number;
+          land_listings_weight?: number;
+          min_population?: number;
+          per_capita_share?: number;
+          population_cap?: number;
+          population_weight?: number;
+          underserved_weight?: number;
+          updated_at?: string;
+          zero_court_underserved_score?: number;
+          include_osm_courts?: boolean;
+        };
+        Update: {
+          id?: number;
+          income_weight?: number;
+          land_listings_weight?: number;
+          min_population?: number;
+          per_capita_share?: number;
+          population_cap?: number;
+          population_weight?: number;
+          underserved_weight?: number;
+          updated_at?: string;
+          zero_court_underserved_score?: number;
+          include_osm_courts?: boolean;
+        };
+        Relationships: [];
+      };
       market_scores: {
         Row: {
           active_land_listings: number;
@@ -353,7 +413,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      is_approved_user: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      recalculate_market_scores: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import { EmptyState, Field, Input, Select } from "@/components/ui";
 import { US_STATES } from "@/lib/constants";
 import { formatNumber, formatUsd, toNumber } from "@/lib/format";
@@ -17,6 +18,7 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [minIncome, setMinIncome] = useState("");
+  const [page, setPage] = useState(1);
 
   const ranked = useMemo(() => {
     const min = toNumber(minIncome);
@@ -39,29 +41,45 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
       });
   }, [markets, query, state, minIncome]);
 
+  const pageCount = Math.max(1, Math.ceil(ranked.length / TABLE_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const paged = ranked.slice(
+    (currentPage - 1) * TABLE_PAGE_SIZE,
+    currentPage * TABLE_PAGE_SIZE,
+  );
+
   if (markets.length === 0) {
     return (
       <EmptyState
-        title="Nenhum mercado pontuado ainda"
-        description="As tabelas cities e market_scores ainda não têm linhas."
-        hint="Os syncs do Census populam public.cities. Depois, o job de scoring calcula people_per_court e opportunity_score em public.market_scores. Registre cada execução em agent_runs."
+        title="No scored markets yet"
+        description="The cities and market_scores tables do not have rows yet."
+        hint="Census syncs populate public.cities. The scoring job then calculates people_per_court and opportunity_score in public.market_scores. Record each run in agent_runs."
       />
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 md:grid-cols-3">
-        <Field label="Cidade">
+      <div className="grid gap-3 rounded-[var(--radius-card)] border border-border bg-card p-4 md:grid-cols-3">
+        <Field label="City">
           <Input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filtrar por nome"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
+            placeholder="Filter by name"
           />
         </Field>
-        <Field label="Estado">
-          <Select value={state} onChange={(event) => setState(event.target.value)}>
-            <option value="">Todos</option>
+        <Field label="State">
+          <Select
+            value={state}
+            onChange={(event) => {
+              setState(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All</option>
             {US_STATES.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.code}
@@ -69,41 +87,45 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
             ))}
           </Select>
         </Field>
-        <Field label="Renda per capita mínima (USD)">
+        <Field label="Minimum per capita income (USD)">
           <Input
             type="number"
             value={minIncome}
-            onChange={(event) => setMinIncome(event.target.value)}
+            onChange={(event) => {
+              setMinIncome(event.target.value);
+              setPage(1);
+            }}
           />
         </Field>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
+      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-border bg-card">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-[var(--panel)] text-xs uppercase tracking-wide text-[var(--muted)]">
+          <thead className="text-xs font-medium text-muted-foreground">
             <tr>
               <th className="px-3 py-3">#</th>
-              <th className="px-3 py-3">Cidade</th>
-              <th className="px-3 py-3">População</th>
-              <th className="px-3 py-3">Renda per capita</th>
-              <th className="px-3 py-3">Renda familiar</th>
-              <th className="px-3 py-3">Instalações</th>
-              <th className="px-3 py-3">Quadras</th>
-              <th className="px-3 py-3">Pessoas / quadra</th>
+              <th className="px-3 py-3">City</th>
+              <th className="px-3 py-3">Population</th>
+              <th className="px-3 py-3">Per capita income</th>
+              <th className="px-3 py-3">Household income</th>
+              <th className="px-3 py-3">Facilities</th>
+              <th className="px-3 py-3">Courts</th>
+              <th className="px-3 py-3">People / court</th>
               <th className="px-3 py-3">Score</th>
             </tr>
           </thead>
           <tbody>
-            {ranked.map((row, index) => {
+            {paged.map((row, index) => {
               const score = scoreOf(row);
+              const rank = (currentPage - 1) * TABLE_PAGE_SIZE + index + 1;
               return (
-                <tr key={row.id} className="border-t border-[var(--line)]">
-                  <td className="px-3 py-3 text-[var(--muted)]">{index + 1}</td>
+                <tr key={row.id} className="border-t border-border">
+                  <td className="px-3 py-3 tabular-nums text-muted-foreground">{rank}</td>
                   <td className="px-3 py-3">
                     <p className="font-medium">
                       {row.name}, {row.state_code}
                     </p>
-                    <p className="text-xs text-[var(--muted)]">
+                    <p className="text-xs text-muted-foreground">
                       {row.county_name ?? "—"}
                     </p>
                   </td>
@@ -113,14 +135,19 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
                   <td className="px-3 py-3">{formatNumber(score?.total_facilities)}</td>
                   <td className="px-3 py-3">{formatNumber(score?.total_courts)}</td>
                   <td className="px-3 py-3">{formatNumber(score?.people_per_court, 1)}</td>
-                  <td className="px-3 py-3 font-semibold text-[var(--court)]">
-                    {formatNumber(score?.opportunity_score, 1)}
+                  <td className="px-3 py-3 font-semibold tabular-nums text-foreground">
+                    {formatNumber(score?.opportunity_score, 2)}
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+        <TablePager
+          page={currentPage}
+          total={ranked.length}
+          onPageChange={setPage}
+        />
       </div>
     </div>
   );

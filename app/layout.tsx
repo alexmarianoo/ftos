@@ -1,30 +1,31 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
+import { SupabaseConfigProvider } from "@/components/supabase-config-provider";
+import { getPublicSupabaseConfig } from "@/lib/supabase/env";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
   subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Fast Tennis OS",
   description:
-    "Sistema operacional interno da Fast Tennis USA para inteligência de mercado e seleção de sites.",
+    "Internal operating system for Fast Tennis USA market intelligence and site selection.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const config = getPublicSupabaseConfig();
+
   return (
-    <html
-      lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full">{children}</body>
+    <html lang="en" className={`dark ${inter.variable} h-full antialiased`}>
+      <body className="min-h-full bg-background text-foreground">
+        <SupabaseConfigProvider config={config}>{children}</SupabaseConfigProvider>
+      </body>
     </html>
   );
 }

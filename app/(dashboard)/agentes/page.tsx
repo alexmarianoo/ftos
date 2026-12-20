@@ -8,8 +8,8 @@ export default async function AgentsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Agentes"
-        description="Monitoramento das execuções automatizadas: busca de terrenos e sincronizações Census, USTA e OSM."
+        title="Agents"
+        description="Monitor automated runs for land search and Census, USTA, and OSM syncs."
       />
       <AgentRunsTable runs={runs} />
     </div>

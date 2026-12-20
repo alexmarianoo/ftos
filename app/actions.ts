@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { hasApprovedAccess, NOT_APPROVED_MESSAGE } from "@/lib/approved-access";
 import { geographyPoint } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { DealType, FacilitySource, ListingStatus } from "@/lib/types";
@@ -10,14 +11,17 @@ async function requireUser() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) {
-    throw new Error("Sessão expirada. Entre novamente.");
+    throw new Error("Your session expired. Sign in again.");
+  }
+  if (!(await hasApprovedAccess(supabase))) {
+    throw new Error(NOT_APPROVED_MESSAGE);
   }
   return supabase;
 }
 
 export async function updateListingStatus(id: string, status: ListingStatus) {
   if (!LISTING_STATUSES.includes(status)) {
-    return { error: "Status inválido." };
+    return { error: "Invalid status." };
   }
 
   const supabase = await requireUser();
@@ -69,13 +73,13 @@ export type ManualListingInput = {
 
 export async function createManualListing(input: ManualListingInput) {
   if (!input.title.trim() || !input.city.trim() || !input.state_code.trim()) {
-    return { error: "Título, cidade e estado são obrigatórios." };
+    return { error: "Title, city, and state are required." };
   }
   if (!DEAL_TYPES.includes(input.deal_type)) {
-    return { error: "Tipo de negócio inválido." };
+    return { error: "Invalid deal type." };
   }
   if (!LISTING_STATUSES.includes(input.status)) {
-    return { error: "Status inválido." };
+    return { error: "Invalid status." };
   }
 
   const sourceUrl =
@@ -135,7 +139,7 @@ export type ManualFacilityInput = {
 
 export async function createManualFacility(input: ManualFacilityInput) {
   if (!input.name.trim()) {
-    return { error: "O nome da instalação é obrigatório." };
+    return { error: "Facility name is required." };
   }
   if (
     !Number.isFinite(input.latitude) ||
@@ -145,12 +149,12 @@ export async function createManualFacility(input: ManualFacilityInput) {
     input.longitude < -180 ||
     input.longitude > 180
   ) {
-    return { error: "Latitude e longitude válidas são obrigatórias." };
+    return { error: "Valid latitude and longitude are required." };
   }
 
   const source: FacilitySource = "manual";
   if (!FACILITY_SOURCES.includes(source)) {
-    return { error: "Fonte inválida." };
+    return { error: "Invalid source." };
   }
 
   const surfaces = input.surface_types

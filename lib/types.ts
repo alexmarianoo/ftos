@@ -5,6 +5,7 @@ export type TennisFacility = Tables<"tennis_facilities">;
 export type LandListing = Tables<"land_listings">;
 export type MarketScore = Tables<"market_scores">;
 export type AgentRun = Tables<"agent_runs">;
+export type ScoreSettings = Tables<"score_settings">;
 
 export type ListingStatus =
   | "active"
@@ -35,6 +36,28 @@ export type MapCity = Pick<
   | "median_household_income"
   | "latitude"
   | "longitude"
+>;
+
+export type FacilityTableRow = Pick<
+  TennisFacility,
+  | "id"
+  | "name"
+  | "source"
+  | "facility_type"
+  | "address"
+  | "city"
+  | "state_code"
+  | "court_count"
+  | "indoor_courts"
+  | "outdoor_courts"
+  | "surface_types"
+  | "has_lights"
+  | "is_public"
+  | "website"
+  | "phone"
+  | "latitude"
+  | "longitude"
+  | "zip_code"
 >;
 
 export type MapFacility = Pick<

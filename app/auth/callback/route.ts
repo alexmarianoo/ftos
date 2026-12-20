@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { hasApprovedAccess } from "@/lib/approved-access";
 import { safeInternalPath } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,10 +9,18 @@ export async function GET(request: Request) {
   const next = safeInternalPath(searchParams.get("next"));
 
   if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      return NextResponse.redirect(new URL(next, origin));
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (!error) {
+        if (await hasApprovedAccess(supabase)) {
+          return NextResponse.redirect(new URL(next, origin));
+        }
+        await supabase.auth.signOut();
+        return NextResponse.redirect(new URL("/login?error=not_approved", origin));
+      }
+    } catch {
+      return NextResponse.redirect(new URL("/login?error=config", origin));
     }
   }
 
