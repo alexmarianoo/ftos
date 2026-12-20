@@ -24,6 +24,9 @@ function translateAuthError(message: string) {
 function messageFromQuery(error: string | null) {
   if (error === "not_approved") return NOT_APPROVED_MESSAGE;
   if (error === "auth") return "Sign-in could not be completed. Try again.";
+  if (error === "config") {
+    return "This app is missing its Supabase connection settings.";
+  }
   return null;
 }
 
@@ -43,24 +46,29 @@ export default function LoginPage() {
     setPending(true);
     setMessage(null);
 
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      setPending(false);
-      setMessage(translateAuthError(error.message));
-      return;
-    }
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setPending(false);
+        setMessage(translateAuthError(error.message));
+        return;
+      }
 
-    if (!(await hasApprovedAccess(supabase))) {
-      await supabase.auth.signOut();
-      setPending(false);
-      setMessage(NOT_APPROVED_MESSAGE);
-      return;
-    }
+      if (!(await hasApprovedAccess(supabase))) {
+        await supabase.auth.signOut();
+        setPending(false);
+        setMessage(NOT_APPROVED_MESSAGE);
+        return;
+      }
 
-    setPending(false);
-    router.replace(nextPath);
-    router.refresh();
+      setPending(false);
+      router.replace(nextPath);
+      router.refresh();
+    } catch {
+      setPending(false);
+      setMessage("This app is missing its Supabase connection settings.");
+    }
   }
 
   return (

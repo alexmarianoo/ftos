@@ -7,10 +7,14 @@ export const NOT_APPROVED_MESSAGE =
 export async function hasApprovedAccess(
   supabase: SupabaseClient<Database>,
 ): Promise<boolean> {
-  const { data, error } = await supabase
-    .from("approved_users")
-    .select("user_id")
-    .maybeSingle();
+  try {
+    const { data, error } = await supabase
+      .from("approved_users")
+      .select("user_id")
+      .maybeSingle();
 
-  return !error && Boolean(data?.user_id);
+    return !error && Boolean(data?.user_id);
+  } catch {
+    return false;
+  }
 }

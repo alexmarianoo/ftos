@@ -1,9 +1,33 @@
+function cleanEnvValue(value: string | undefined): string {
+  const trimmed = value?.trim() ?? "";
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function readEnv(...names: string[]): string {
   for (const name of names) {
-    const value = process.env[name]?.trim();
+    const value = cleanEnvValue(process.env[name]);
     if (value) return value;
   }
   return "";
+}
+
+function normalizeSupabaseUrl(url: string): string {
+  return url.replace(/\/+$/, "");
+}
+
+function isHttpUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
 }
 
 export type PublicSupabaseConfig = {
@@ -12,8 +36,10 @@ export type PublicSupabaseConfig = {
 };
 
 export function getSupabaseUrl(): string {
-  const url = readEnv("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL");
-  if (!url) {
+  const url = normalizeSupabaseUrl(
+    readEnv("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL"),
+  );
+  if (!url || !isHttpUrl(url)) {
     throw new Error("SUPABASE_URL is not set");
   }
   return url;
@@ -43,7 +69,7 @@ export function getPublicSupabaseConfig(): PublicSupabaseConfig | null {
 }
 
 export function getServiceRoleKey(): string {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!key) {
     throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
   }
@@ -51,7 +77,7 @@ export function getServiceRoleKey(): string {
 }
 
 export function getIngestApiKey(): string {
-  const key = process.env.INGEST_API_KEY;
+  const key = cleanEnvValue(process.env.INGEST_API_KEY);
   if (!key) {
     throw new Error("INGEST_API_KEY is not set");
   }

@@ -103,7 +103,7 @@ export async function getScoreSettings(): Promise<ScoreSettings | null> {
     .eq("id", 1)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) return null;
   return data;
 }
 
@@ -115,6 +115,6 @@ export async function getAgentRuns(): Promise<AgentRun[]> {
     .order("started_at", { ascending: false })
     .limit(200);
 
-  if (error) throw error;
+  if (error) return [];
   return data ?? [];
 }
