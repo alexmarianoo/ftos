@@ -10,6 +10,7 @@ import {
   LISTING_MARKER_STROKE,
   LISTING_STATUS_LABELS,
   facilityColor,
+  facilityMarkerRadius,
   facilityStroke,
   incomeColor,
 } from "@/lib/constants";
@@ -74,12 +75,16 @@ export function CanvasPoints({
       for (const facility of facilities) {
         const marker = L.circleMarker([facility.latitude, facility.longitude], {
           renderer,
-          radius: 7,
+          radius: facilityMarkerRadius(facility.court_count),
           color: facilityStroke(facility.source),
           weight: 1,
           fillColor: facilityColor(facility.source),
           fillOpacity: 0.9,
         });
+        marker.bindTooltip(
+          `${facility.name} · Court count: ${formatNumber(facility.court_count)}`,
+          { direction: "top", opacity: 0.95 },
+        );
         marker.on("click", () =>
           setSelected({ kind: "facility", item: facility }),
         );
@@ -158,7 +163,7 @@ export function CanvasPoints({
             Source: {facility.source.toUpperCase()} · {facility.city ?? "—"},{" "}
             {facility.state_code ?? "—"}
           </p>
-          <p>Courts: {formatNumber(facility.court_count)}</p>
+          <p>Court count: {formatNumber(facility.court_count)}</p>
           <p>
             Indoor / outdoor: {formatNumber(facility.indoor_courts)} /{" "}
             {formatNumber(facility.outdoor_courts)}
