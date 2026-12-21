@@ -2,6 +2,7 @@
 
 import {
   CITY_MARKER_STROKE,
+  FACILITY_COURT_TIERS,
   LISTING_MARKER_FILL,
   LISTING_MARKER_STROKE,
   OSM_MARKER_FILL,
@@ -24,11 +25,14 @@ export function MapLegend({
 }) {
   if (!showFacilities && !showListings && !showCities) return null;
 
+  const scaleFill =
+    courtSource === "osm" ? OSM_MARKER_FILL : USTA_MARKER_FILL;
+  const scaleStroke =
+    courtSource === "osm" ? OSM_MARKER_STROKE : USTA_MARKER_STROKE;
+
   return (
-    <div className="pointer-events-none absolute bottom-4 left-4 z-[500] rounded-[var(--radius-card)] border border-border bg-card p-3 text-xs text-foreground">
-      <p className="mb-2 font-medium text-muted-foreground">
-        Legend
-      </p>
+    <div className="pointer-events-none absolute bottom-4 left-4 z-[500] max-h-[70vh] overflow-y-auto rounded-[var(--radius-card)] border border-border bg-card p-3 text-xs text-foreground">
+      <p className="mb-2 font-medium text-muted-foreground">Legend</p>
       <ul className="space-y-1.5">
         {showFacilities && courtSource !== "osm" ? (
           <LegendItem
@@ -43,6 +47,34 @@ export function MapLegend({
             stroke={OSM_MARKER_STROKE}
             label="Tennis Courts (OSM)"
           />
+        ) : null}
+        {showFacilities ? (
+          <li className="pt-1">
+            <p className="mb-1.5 font-medium text-muted-foreground">
+              Court count
+            </p>
+            <ul className="space-y-1.5">
+              {FACILITY_COURT_TIERS.map((tier) => (
+                <li key={tier.id} className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center">
+                    <span
+                      className="inline-block rounded-full border"
+                      style={{
+                        width: tier.radius * 2,
+                        height: tier.radius * 2,
+                        backgroundColor: scaleFill,
+                        borderColor: scaleStroke,
+                      }}
+                    />
+                  </span>
+                  {tier.label}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1.5 text-muted-foreground">
+              Unknown or zero court counts use the smallest marker.
+            </p>
+          </li>
         ) : null}
         {showListings ? (
           <LegendItem

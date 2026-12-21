@@ -129,6 +129,23 @@ export function facilityStroke(source: string): string {
   return source === "usta" ? USTA_MARKER_STROKE : OSM_MARKER_STROKE;
 }
 
+export const FACILITY_COURT_TIERS = [
+  { id: "1-3", label: "1–3 courts", max: 3, radius: 5 },
+  { id: "4-7", label: "4–7 courts", max: 7, radius: 7 },
+  { id: "8-15", label: "8–15 courts", max: 15, radius: 9 },
+  { id: "16+", label: "16+ courts", max: Number.POSITIVE_INFINITY, radius: 12 },
+] as const;
+
+export function facilityMarkerRadius(
+  courtCount: number | null | undefined,
+): number {
+  if (courtCount == null || !Number.isFinite(courtCount) || courtCount <= 0) {
+    return FACILITY_COURT_TIERS[0].radius;
+  }
+  const tier = FACILITY_COURT_TIERS.find((item) => courtCount <= item.max);
+  return tier?.radius ?? FACILITY_COURT_TIERS[0].radius;
+}
+
 export function incomeColor(income: number | null): string {
   if (income == null) return "#94a3b8";
   if (income >= 60000) return "#14532d";

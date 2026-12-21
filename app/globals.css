@@ -247,6 +247,18 @@ body {
   color: var(--muted-foreground);
 }
 
+.leaflet-tooltip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-surface);
+}
+
+.leaflet-tooltip-top::before {
+  border-top-color: var(--border);
+}
+
 .dark .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92);
 }
