@@ -99,16 +99,40 @@ export async function loadMarkets(): Promise<MarketRow[]> {
   return joinMarkets(cities, scores);
 }
 
-export async function loadIncludeOsmCourts(): Promise<boolean | null> {
+export type ScoreCourtSettings = {
+  include_osm_courts: boolean;
+  include_school_courts: boolean;
+};
+
+export type UstaSchoolFacility = {
+  id: string;
+  state_code: string | null;
+  court_count: number | null;
+};
+
+export async function loadScoreCourtSettings(): Promise<ScoreCourtSettings | null> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("score_settings")
-    .select("include_osm_courts")
+    .select("include_osm_courts, include_school_courts")
     .eq("id", 1)
     .maybeSingle();
 
   if (error || !data) return null;
-  return data.include_osm_courts;
+  return data;
+}
+
+export async function loadUstaSchoolFacilities(): Promise<UstaSchoolFacility[]> {
+  const supabase = createClient();
+  return fetchAllRows<UstaSchoolFacility>((from, to) =>
+    supabase
+      .from("tennis_facilities")
+      .select("id, state_code, court_count", { count: "exact" })
+      .eq("source", "usta")
+      .eq("is_school", true)
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
 }
 
 export async function loadLandListings(): Promise<LandListing[]> {

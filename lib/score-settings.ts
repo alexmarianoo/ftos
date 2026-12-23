@@ -10,6 +10,7 @@ export const DEFAULT_SCORE_SETTINGS = {
   population_cap: 200000,
   zero_court_underserved_score: 100,
   include_osm_courts: true,
+  include_school_courts: true,
 } as const;
 
 export type ScoreSettingsForm = {
