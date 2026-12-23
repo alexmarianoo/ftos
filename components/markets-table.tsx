@@ -127,9 +127,11 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
                     <p className="font-medium text-foreground">
                       {row.name}, {row.state_code}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {row.county_name ?? "—"}
-                    </p>
+                    {row.county_name ? (
+                      <p className="text-xs text-muted-foreground">
+                        {row.county_name}
+                      </p>
+                    ) : null}
                   </Td>
                   <Td numeric>{formatNumber(row.population)}</Td>
                   <Td numeric>{formatUsd(row.per_capita_income)}</Td>

@@ -7,8 +7,10 @@ import type {
   MapFacility,
   MapListing,
   MarketRow,
+  MarketScore,
   ScoreSettings,
   TennisFacility,
+  City,
 } from "@/lib/types";
 
 const MAP_FACILITY_COLUMNS =
@@ -84,15 +86,30 @@ export async function getTennisFacilities(): Promise<TennisFacility[]> {
 
 export async function getMarkets(): Promise<MarketRow[]> {
   const supabase = await createClient();
-  const markets = await fetchAllRows<MarketRow>((from, to) =>
-    supabase
-      .from("cities")
-      .select("*, market_scores(*)", { count: "exact" })
-      .order("id", { ascending: true })
-      .range(from, to),
-  );
+  const [cities, scores] = await Promise.all([
+    fetchAllRows<City>((from, to) =>
+      supabase
+        .from("cities")
+        .select("*", { count: "exact" })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
+    fetchAllRows<MarketScore>((from, to) =>
+      supabase
+        .from("market_scores")
+        .select("*", { count: "exact" })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
+  ]);
 
-  return markets.sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const scoresByCity = new Map(scores.map((score) => [score.city_id, score]));
+  return cities
+    .map((city) => ({
+      ...city,
+      market_scores: scoresByCity.get(city.id) ?? null,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
 export async function getScoreSettings(): Promise<ScoreSettings | null> {
