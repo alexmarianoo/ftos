@@ -240,6 +240,7 @@ export type Database = {
           updated_at: string;
           zero_court_underserved_score: number;
           include_osm_courts: boolean;
+          include_school_courts: boolean;
         };
         Insert: {
           id?: number;
@@ -253,6 +254,7 @@ export type Database = {
           updated_at?: string;
           zero_court_underserved_score?: number;
           include_osm_courts?: boolean;
+          include_school_courts?: boolean;
         };
         Update: {
           id?: number;
@@ -266,6 +268,7 @@ export type Database = {
           updated_at?: string;
           zero_court_underserved_score?: number;
           include_osm_courts?: boolean;
+          include_school_courts?: boolean;
         };
         Relationships: [];
       };
@@ -329,6 +332,7 @@ export type Database = {
           id: string;
           indoor_courts: number | null;
           is_public: boolean | null;
+          is_school: boolean;
           latitude: number;
           location: unknown;
           longitude: number;
@@ -356,6 +360,7 @@ export type Database = {
           id?: string;
           indoor_courts?: number | null;
           is_public?: boolean | null;
+          is_school?: boolean;
           latitude: number;
           location?: unknown;
           longitude: number;
@@ -383,6 +388,7 @@ export type Database = {
           id?: string;
           indoor_courts?: number | null;
           is_public?: boolean | null;
+          is_school?: boolean;
           latitude?: number;
           location?: unknown;
           longitude?: number;

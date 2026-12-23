@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import { EmptyState, Field, Input, Select, Table, Td, Th, THead } from "@/components/ui";
 import { US_STATES } from "@/lib/constants";
+import type { UstaSchoolFacility } from "@/lib/client-queries";
 import { formatNumber, formatUsd, toNumber } from "@/lib/format";
 import type { MarketRow, MarketScore } from "@/lib/types";
 
@@ -14,7 +15,13 @@ function scoreOf(row: MarketRow): MarketScore | null {
     : row.market_scores;
 }
 
-export function MarketsTable({ markets }: { markets: MarketRow[] }) {
+export function MarketsTable({
+  markets,
+  schoolFacilities,
+}: {
+  markets: MarketRow[];
+  schoolFacilities: UstaSchoolFacility[];
+}) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [minIncome, setMinIncome] = useState("");
@@ -41,6 +48,18 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
       });
   }, [markets, query, state, minIncome]);
 
+  const schoolTotals = useMemo(() => {
+    return schoolFacilities.reduce(
+      (totals, facility) => {
+        if (state && facility.state_code !== state) return totals;
+        totals.facilities += 1;
+        totals.courts += facility.court_count ?? 0;
+        return totals;
+      },
+      { facilities: 0, courts: 0 },
+    );
+  }, [schoolFacilities, state]);
+
   const pageCount = Math.max(1, Math.ceil(ranked.length / TABLE_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const paged = ranked.slice(
@@ -60,6 +79,22 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-[var(--radius-card)] border border-border bg-card px-4 py-3">
+        <p className="text-xs font-medium text-muted-foreground">
+          USTA school courts
+        </p>
+        <p className="mt-1 text-sm text-foreground">
+          <span className="font-semibold tabular-nums">
+            {formatNumber(schoolTotals.courts)}
+          </span>{" "}
+          courts across{" "}
+          <span className="font-semibold tabular-nums">
+            {formatNumber(schoolTotals.facilities)}
+          </span>{" "}
+          facilities
+          {state ? ` in ${state}` : ""}
+        </p>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <Field label="City">
           <Input
