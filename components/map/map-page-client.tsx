@@ -9,6 +9,9 @@ import {
   US_STATES,
 } from "@/lib/constants";
 import { loadMapData } from "@/lib/client-queries";
+import { mapFacilities } from "@/lib/ci/analyze";
+import { loadCiSnapshot } from "@/lib/ci/client-queries";
+import { CI_CATEGORY_FILTERS, type CiCategoryFilter } from "@/lib/ci/types";
 import { formatNumber, toNumber } from "@/lib/format";
 import type { MapCity, MapFacility, MapListing } from "@/lib/types";
 
@@ -41,15 +44,24 @@ export function MapPageClient() {
   const [jumpTarget, setJumpTarget] = useState<"us" | "dfw" | "texas" | null>(
     null,
   );
+  const [showCi, setShowCi] = useState(false);
+  const [ciRadius, setCiRadius] = useState(3);
+  const [ciCategory, setCiCategory] = useState<CiCategoryFilter | "">("");
+  const [ciAnchorId, setCiAnchorId] = useState("");
+  const [ciFacilities, setCiFacilities] = useState<ReturnType<typeof mapFacilities>>([]);
+  const [unmappedCiCount, setUnmappedCiCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    loadMapData()
-      .then((data) => {
+    Promise.all([loadMapData(), loadCiSnapshot()])
+      .then(([data, snapshot]) => {
         if (cancelled) return;
         setFacilities(data.facilities);
         setListings(data.listings);
         setCities(data.cities);
+        const mapped = mapFacilities(snapshot);
+        setCiFacilities(mapped);
+        setUnmappedCiCount(mapped.filter((item) => !item.mapped).length);
         setLoading(false);
       })
       .catch((caught: unknown) => {
@@ -99,6 +111,31 @@ export function MapPageClient() {
       return true;
     });
   }, [listings, state, city, status, maxMonthly]);
+
+  const filteredCiFacilities = useMemo(() => {
+    return ciFacilities.filter((item) => {
+      if (!item.mapped) return false;
+      if (state && item.facility.state !== state) return false;
+      if (
+        city &&
+        !(item.facility.postal_city ?? "").toLowerCase().includes(city.toLowerCase())
+      ) {
+        return false;
+      }
+      if (!ciCategory) return true;
+      const filter = CI_CATEGORY_FILTERS.find((entry) => entry.id === ciCategory);
+      if (!filter) return true;
+      return item.operators.some((operator) =>
+        operator.types.some((type) => filter.types.includes(type)),
+      );
+    });
+  }, [ciFacilities, state, city, ciCategory]);
+
+  const ciAnchor = useMemo(() => {
+    const listing = listings.find((item) => item.id === ciAnchorId);
+    if (!listing || listing.latitude == null || listing.longitude == null) return null;
+    return { latitude: listing.latitude, longitude: listing.longitude };
+  }, [ciAnchorId, listings]);
 
   const filteredCities = useMemo(() => {
     const min = toNumber(minIncome);
@@ -227,6 +264,62 @@ export function MapPageClient() {
             />
             Cities (per capita income)
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={showCi}
+              onChange={(event) => setShowCi(event.target.checked)}
+            />
+            Competitive Intelligence
+          </label>
+          {showCi ? (
+            <div className="space-y-2">
+              <Field label="CI category">
+                <Select
+                  value={ciCategory}
+                  onChange={(event) =>
+                    setCiCategory(event.target.value as CiCategoryFilter | "")
+                  }
+                >
+                  <option value="">All categories</option>
+                  {CI_CATEGORY_FILTERS.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Radius around land listing">
+                <Select
+                  value={String(ciRadius)}
+                  onChange={(event) => setCiRadius(Number(event.target.value))}
+                >
+                  <option value="1">1 mi</option>
+                  <option value="3">3 mi</option>
+                  <option value="5">5 mi</option>
+                </Select>
+              </Field>
+              <Field label="Anchor listing">
+                <Select
+                  value={ciAnchorId}
+                  onChange={(event) => setCiAnchorId(event.target.value)}
+                >
+                  <option value="">No radius anchor</option>
+                  {listings
+                    .filter((item) => item.latitude != null && item.longitude != null)
+                    .slice(0, 100)
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+              <p className="text-xs text-muted-foreground">
+                Unmapped facilities: {formatNumber(unmappedCiCount)}. Pending geocodes are excluded from pins.
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -260,6 +353,10 @@ export function MapPageClient() {
           showCities={showCities}
           courtSource={facilitySource}
           jumpTarget={jumpTarget}
+          ciFacilities={filteredCiFacilities}
+          showCi={showCi}
+          ciRadiusMiles={ciRadius}
+          ciAnchor={ciAnchor}
         />
       </div>
     </div>

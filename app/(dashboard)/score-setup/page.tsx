@@ -1,19 +1,24 @@
-import { ScoreSetupForm } from "@/components/score-setup-form";
+import { ScoreSetupTabs } from "@/components/score-setup-tabs";
 import { EmptyState, PageHeader } from "@/components/ui";
+import { getCiSnapshot } from "@/lib/ci/queries";
 import { getScoreSettings } from "@/lib/queries";
 import { settingsToForm } from "@/lib/score-settings";
 
 export default async function ScoreSetupPage() {
-  const settings = await getScoreSettings();
+  const [settings, snapshot] = await Promise.all([getScoreSettings(), getCiSnapshot()]);
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="Score Setup"
-        description="Configure opportunity score weights, income mix, and eligibility rules, then recalculate market scores."
+        description="Market Score and Competitive Score are independent. Changing competitive weights never recalculates city opportunity scores."
       />
       {settings ? (
-        <ScoreSetupForm initial={settingsToForm(settings)} updatedAt={settings.updated_at} />
+        <ScoreSetupTabs
+          marketForm={settingsToForm(settings)}
+          updatedAt={settings.updated_at}
+          snapshot={snapshot}
+        />
       ) : (
         <EmptyState
           title="Score settings are missing"

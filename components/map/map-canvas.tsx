@@ -3,7 +3,9 @@
 import { useEffect } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import { CanvasPoints } from "@/components/map/canvas-points";
+import { CiMapLayer } from "@/components/map/ci-map-layer";
 import { MapLegend } from "@/components/map/map-legend";
+import type { mapFacilities } from "@/lib/ci/analyze";
 import {
   DFW_CENTER,
   DFW_ZOOM,
@@ -37,6 +39,10 @@ export default function MapCanvas({
   showCities,
   courtSource,
   jumpTarget,
+  ciFacilities = [],
+  showCi = false,
+  ciRadiusMiles = 3,
+  ciAnchor = null,
 }: {
   facilities: MapFacility[];
   listings: MapListing[];
@@ -46,6 +52,10 @@ export default function MapCanvas({
   showCities: boolean;
   courtSource: "all" | "usta" | "osm";
   jumpTarget: JumpTarget;
+  ciFacilities?: ReturnType<typeof mapFacilities>;
+  showCi?: boolean;
+  ciRadiusMiles?: number;
+  ciAnchor?: { latitude: number; longitude: number } | null;
 }) {
   return (
     <div className="relative h-full w-full">
@@ -70,12 +80,19 @@ export default function MapCanvas({
           showListings={showListings}
           showCities={showCities}
         />
+        <CiMapLayer
+          facilities={ciFacilities}
+          visible={showCi}
+          radiusMiles={ciRadiusMiles}
+          anchor={ciAnchor}
+        />
       </MapContainer>
       <MapLegend
         showFacilities={showFacilities}
         showListings={showListings}
         showCities={showCities}
         courtSource={courtSource}
+        showCi={showCi}
       />
     </div>
   );
