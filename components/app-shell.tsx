@@ -12,6 +12,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  ScanSearch,
   SlidersHorizontal,
   Trophy,
   X,
@@ -23,6 +24,7 @@ const NAV = [
   { href: "/terrenos", label: "Land Listings", icon: LandPlot },
   { href: "/quadras", label: "Tennis Courts", icon: Trophy },
   { href: "/mercados", label: "Markets", icon: Building2 },
+  { href: "/competitive-intelligence", label: "Competitive Intelligence", icon: ScanSearch },
   { href: "/score-setup", label: "Score Setup", icon: SlidersHorizontal },
   { href: "/agentes", label: "Agents", icon: Activity },
 ];

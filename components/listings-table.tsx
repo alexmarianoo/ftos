@@ -38,6 +38,7 @@ import {
   safeHttpUrl,
   toNumber,
 } from "@/lib/format";
+import { CiLandAnalysisPanel } from "@/components/ci/ci-land-analysis-panel";
 import type { DealType, LandListing, ListingStatus } from "@/lib/types";
 
 const STATUS_TONES: Record<ListingStatus, BadgeTone> = {
@@ -54,6 +55,7 @@ export function ListingsTable({ listings }: { listings: LandListing[] }) {
   const [status, setStatus] = useState("");
   const [dealType, setDealType] = useState("");
   const [open, setOpen] = useState(false);
+  const [detail, setDetail] = useState<LandListing | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -158,6 +160,7 @@ export function ListingsTable({ listings }: { listings: LandListing[] }) {
                     setMessage(result.error);
                   });
                 }}
+                onOpen={() => setDetail(listing)}
               />
             ))}
           </tbody>
@@ -173,6 +176,16 @@ export function ListingsTable({ listings }: { listings: LandListing[] }) {
           }}
         />
       ) : null}
+      {detail ? (
+        <Sheet title={detail.title} onClose={() => setDetail(null)}>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              {detail.city}, {detail.state_code}
+            </p>
+            <CiLandAnalysisPanel listing={detail} />
+          </div>
+        </Sheet>
+      ) : null}
     </div>
   );
 }
@@ -182,11 +195,13 @@ function ListingRow({
   pending,
   onStatus,
   onNotes,
+  onOpen,
 }: {
   listing: LandListing;
   pending: boolean;
   onStatus: (status: ListingStatus) => void;
   onNotes: (notes: string) => void;
+  onOpen: () => void;
 }) {
   const [notes, setNotes] = useState(listing.notes ?? "");
   const href = safeHttpUrl(listing.source_url);
@@ -195,7 +210,9 @@ function ListingRow({
   return (
     <tr className="border-b border-border last:border-b-0 hover:bg-accent/40">
       <Td>
-        <p className="font-medium text-foreground">{listing.title}</p>
+        <button type="button" className="text-left font-medium text-link" onClick={onOpen}>
+          {listing.title}
+        </button>
         <p className="mt-1 text-xs leading-4 text-muted-foreground">
           {listing.source} · {DEAL_TYPE_LABELS[listing.deal_type as DealType] ?? listing.deal_type}
         </p>

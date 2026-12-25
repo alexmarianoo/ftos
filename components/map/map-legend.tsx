@@ -17,13 +17,15 @@ export function MapLegend({
   showListings,
   showCities,
   courtSource,
+  showCi = false,
 }: {
   showFacilities: boolean;
   showListings: boolean;
   showCities: boolean;
   courtSource: "all" | "usta" | "osm";
+  showCi?: boolean;
 }) {
-  if (!showFacilities && !showListings && !showCities) return null;
+  if (!showFacilities && !showListings && !showCities && !showCi) return null;
 
   const scaleFill =
     courtSource === "osm" ? OSM_MARKER_FILL : USTA_MARKER_FILL;
@@ -75,6 +77,9 @@ export function MapLegend({
               Unknown or zero court counts use the smallest marker.
             </p>
           </li>
+        ) : null}
+        {showCi ? (
+          <LegendItem fill="#93c5fd" stroke="#1e3a8a" label="Competitive Intelligence facilities" />
         ) : null}
         {showListings ? (
           <LegendItem

@@ -18,9 +18,11 @@ function scoreOf(row: MarketRow): MarketScore | null {
 export function MarketsTable({
   markets,
   schoolFacilities,
+  mappedCompetitorsByCity = {},
 }: {
   markets: MarketRow[];
   schoolFacilities: UstaSchoolFacility[];
+  mappedCompetitorsByCity?: Record<string, number>;
 }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
@@ -147,6 +149,7 @@ export function MarketsTable({
               <Th numeric>Courts</Th>
               <Th numeric>People / court</Th>
               <Th numeric>Score</Th>
+              <Th numeric>Mapped Competitors</Th>
             </tr>
           </THead>
           <tbody>
@@ -177,6 +180,7 @@ export function MarketsTable({
                   <Td numeric className="font-semibold text-foreground">
                     {formatNumber(score?.opportunity_score, 2)}
                   </Td>
+                  <Td numeric>{formatNumber(mappedCompetitorsByCity[row.id] ?? 0)}</Td>
                 </tr>
               );
             })}
