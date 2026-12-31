@@ -18,7 +18,6 @@ import {
   Table,
   Td,
   Textarea,
-  Th,
   THead,
   type BadgeTone,
 } from "@/components/ui";
@@ -39,7 +38,38 @@ import {
   toNumber,
 } from "@/lib/format";
 import { CiLandAnalysisPanel } from "@/components/ci/ci-land-analysis-panel";
+import { SortableTh } from "@/components/sortable-th";
+import { sortRows, type SortValue } from "@/lib/table-sort";
+import { useTableSort } from "@/lib/use-table-sort";
 import type { DealType, ListingStatus, ListingTableRow } from "@/lib/types";
+
+type ListingSortKey =
+  | "listing"
+  | "location"
+  | "area"
+  | "price"
+  | "status"
+  | "notes"
+  | "seen";
+
+function listingSortValue(row: ListingTableRow, key: ListingSortKey): SortValue {
+  switch (key) {
+    case "listing":
+      return row.title;
+    case "location":
+      return `${row.city}, ${row.state_code}`;
+    case "area":
+      return row.acres ?? row.sqft;
+    case "price":
+      return row.monthly_price_usd ?? row.sale_price_usd;
+    case "status":
+      return row.status;
+    case "notes":
+      return row.notes;
+    case "seen":
+      return row.last_seen_at ? Date.parse(row.last_seen_at) : null;
+  }
+}
 
 const STATUS_TONES: Record<ListingStatus, BadgeTone> = {
   active: "success",
@@ -58,6 +88,10 @@ export function ListingsTable({ listings }: { listings: ListingTableRow[] }) {
   const [detail, setDetail] = useState<ListingTableRow | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const { sortKey, direction, toggleSort } = useTableSort<ListingSortKey>(
+    "seen",
+    "desc",
+  );
 
   const filtered = useMemo(() => {
     return listings.filter((item) => {
@@ -69,6 +103,11 @@ export function ListingsTable({ listings }: { listings: ListingTableRow[] }) {
       return true;
     });
   }, [listings, query, state, status, dealType]);
+
+  const sorted = useMemo(() => {
+    if (!sortKey) return filtered;
+    return sortRows(filtered, (row) => listingSortValue(row, sortKey), direction);
+  }, [filtered, sortKey, direction]);
 
   return (
     <div className="space-y-6">
@@ -133,17 +172,17 @@ export function ListingsTable({ listings }: { listings: ListingTableRow[] }) {
         <Table>
           <THead>
             <tr className="border-b border-border">
-              <Th>Listing</Th>
-              <Th>Location</Th>
-              <Th numeric>Area</Th>
-              <Th numeric>Price</Th>
-              <Th>Status</Th>
-              <Th>Notes</Th>
-              <Th>Seen</Th>
+              <SortableTh label="Listing" column="listing" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+              <SortableTh label="Location" column="location" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+              <SortableTh label="Area" column="area" sortKey={sortKey} direction={direction} onSort={toggleSort} numeric />
+              <SortableTh label="Price" column="price" sortKey={sortKey} direction={direction} onSort={toggleSort} numeric />
+              <SortableTh label="Status" column="status" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+              <SortableTh label="Notes" column="notes" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+              <SortableTh label="Seen" column="seen" sortKey={sortKey} direction={direction} onSort={toggleSort} />
             </tr>
           </THead>
           <tbody>
-            {filtered.map((listing) => (
+            {sorted.map((listing) => (
               <ListingRow
                 key={listing.id}
                 listing={listing}

@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import { Badge, Card, Table, Td, Th, THead } from "@/components/ui";
+import { SortableTh } from "@/components/sortable-th";
+import { Badge, Card, Table, Td, THead } from "@/components/ui";
+import { sortRows, type SortValue } from "@/lib/table-sort";
+import { useTableSort } from "@/lib/use-table-sort";
 import { scoreSnapshotCompetitors } from "@/lib/ci/analyze";
 import { formatScore } from "@/lib/ci/format";
 import type { CiSnapshot } from "@/lib/ci/types";
@@ -51,16 +54,29 @@ export function CiOverviewTab({
     return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [snapshot.competitors]);
 
-  const threats = scored
-    .flatMap((item) =>
+  const { sortKey, direction, toggleSort } = useTableSort<
+    "name" | "facility" | "css"
+  >("css", "desc");
+  const threats = useMemo(() => {
+    const rows = scored.flatMap((item) =>
       item.scoredFacilities.map((row) => ({
         name: item.competitor.name,
         facility: row.facility?.name ?? "Brand-level",
         css: row.score.css,
       })),
-    )
-    .sort((a, b) => (b.css.cssMax ?? 0) - (a.css.cssMax ?? 0))
-    .slice(0, 5);
+    );
+    const sorted = sortKey
+      ? sortRows(rows, (row) => {
+          const values: Record<string, SortValue> = {
+            name: row.name,
+            facility: row.facility,
+            css: row.css.css ?? row.css.cssMax,
+          };
+          return values[sortKey] ?? null;
+        }, direction)
+      : rows;
+    return sorted.slice(0, 5);
+  }, [direction, scored, sortKey]);
 
   const kpis = [
     { label: "Mapped competitors", value: snapshot.competitors.length },
@@ -122,9 +138,9 @@ export function CiOverviewTab({
           <Table>
             <THead>
               <tr className="border-b border-border">
-                <Th>Competitor</Th>
-                <Th>Facility</Th>
-                <Th numeric>CSS</Th>
+                <SortableTh label="Competitor" column="name" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+                <SortableTh label="Facility" column="facility" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+                <SortableTh label="CSS" column="css" sortKey={sortKey} direction={direction} onSort={toggleSort} numeric />
               </tr>
             </THead>
             <tbody>

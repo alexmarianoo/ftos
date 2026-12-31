@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { CiCompetitorSheet } from "@/components/ci/ci-competitor-sheet";
+import { SortableTh } from "@/components/sortable-th";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import {
   Badge,
@@ -13,7 +14,6 @@ import {
   Table,
   Td,
   Textarea,
-  Th,
   THead,
 } from "@/components/ui";
 import { upsertCompetitor } from "@/lib/ci/actions";
@@ -21,6 +21,8 @@ import { scoreSnapshotCompetitors } from "@/lib/ci/analyze";
 import { formatScore } from "@/lib/ci/format";
 import type { CiCompetitor, CiSnapshot } from "@/lib/ci/types";
 import { formatNumber } from "@/lib/format";
+import { sortRows, type SortValue } from "@/lib/table-sort";
+import { useTableSort } from "@/lib/use-table-sort";
 
 export function CiCompetitorsTab({ snapshot }: { snapshot: CiSnapshot }) {
   const [query, setQuery] = useState("");
@@ -29,13 +31,30 @@ export function CiCompetitorsTab({ snapshot }: { snapshot: CiSnapshot }) {
   const [selected, setSelected] = useState<CiCompetitor | null>(null);
   const [adding, setAdding] = useState(false);
   const scored = useMemo(() => scoreSnapshotCompetitors(snapshot), [snapshot]);
+  const { sortKey, direction, toggleSort } = useTableSort<
+    "name" | "category" | "facilities" | "css" | "dcs" | "status"
+  >();
 
-  const rows = scored.filter((item) => {
+  const filtered = scored.filter((item) => {
     const haystack = `${item.competitor.name} ${item.competitor.category ?? ""} ${item.competitor.types.join(" ")}`.toLowerCase();
     if (query && !haystack.includes(query.toLowerCase())) return false;
     if (category && item.competitor.category !== category) return false;
     return true;
   });
+  const rows = sortKey
+    ? sortRows(filtered, (item) => {
+        const first = item.scoredFacilities[0]?.score;
+        const values: Record<string, SortValue> = {
+          name: item.competitor.name,
+          category: item.competitor.category,
+          facilities: item.facilities.length,
+          css: first?.css.css ?? first?.css.cssMax ?? null,
+          dcs: first?.dcs.dcs ?? null,
+          status: item.competitor.status,
+        };
+        return values[sortKey] ?? null;
+      }, direction)
+    : filtered;
   const pageCount = Math.max(1, Math.ceil(rows.length / TABLE_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const paged = rows.slice((currentPage - 1) * TABLE_PAGE_SIZE, currentPage * TABLE_PAGE_SIZE);
@@ -63,12 +82,12 @@ export function CiCompetitorsTab({ snapshot }: { snapshot: CiSnapshot }) {
         <Table bare>
           <THead>
             <tr className="border-b border-border">
-              <Th>Competitor</Th>
-              <Th>Category</Th>
-              <Th numeric>Facilities</Th>
-              <Th numeric>CSS</Th>
-              <Th numeric>DCS</Th>
-              <Th>Status</Th>
+              <SortableTh label="Competitor" column="name" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+              <SortableTh label="Category" column="category" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+              <SortableTh label="Facilities" column="facilities" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+              <SortableTh label="CSS" column="css" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+              <SortableTh label="DCS" column="dcs" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+              <SortableTh label="Status" column="status" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
             </tr>
           </THead>
           <tbody>

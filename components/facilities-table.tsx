@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { createManualFacility } from "@/app/actions";
+import { SortableTh } from "@/components/sortable-th";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import {
   Badge,
@@ -13,7 +14,6 @@ import {
   Sheet,
   Table,
   Td,
-  Th,
   THead,
 } from "@/components/ui";
 import {
@@ -22,7 +22,45 @@ import {
   US_STATES,
 } from "@/lib/constants";
 import { formatNumber, safeHttpUrl, toNumber } from "@/lib/format";
+import { sortRows, type SortValue } from "@/lib/table-sort";
+import { useTableSort } from "@/lib/use-table-sort";
 import type { FacilitySource, FacilityTableRow } from "@/lib/types";
+
+type FacilitySortKey =
+  | "name"
+  | "source"
+  | "type"
+  | "location"
+  | "courts"
+  | "indoorOutdoor"
+  | "surface"
+  | "lights"
+  | "access";
+
+function facilitySortValue(row: FacilityTableRow, key: FacilitySortKey): SortValue {
+  switch (key) {
+    case "name":
+      return row.name;
+    case "source":
+      return row.source;
+    case "type":
+      return row.facility_type;
+    case "location":
+      return `${row.city ?? ""} ${row.state_code ?? ""}`.trim();
+    case "courts":
+      return row.court_count;
+    case "indoorOutdoor":
+      return row.indoor_courts == null && row.outdoor_courts == null
+        ? null
+        : (row.indoor_courts ?? 0) + (row.outdoor_courts ?? 0);
+    case "surface":
+      return row.surface_types?.join(", ") || null;
+    case "lights":
+      return row.has_lights;
+    case "access":
+      return row.is_public;
+  }
+}
 
 export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[] }) {
   const [query, setQuery] = useState("");
@@ -32,6 +70,10 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const { sortKey, direction, toggleSort } = useTableSort<FacilitySortKey>(
+    "name",
+    "asc",
+  );
 
   const facilityTypes = useMemo(() => {
     const types = new Set<string>();
@@ -64,9 +106,14 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
     });
   }, [facilities, query, state, source, facilityType]);
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / TABLE_PAGE_SIZE));
+  const sorted = useMemo(() => {
+    if (!sortKey) return filtered;
+    return sortRows(filtered, (row) => facilitySortValue(row, sortKey), direction);
+  }, [filtered, sortKey, direction]);
+
+  const pageCount = Math.max(1, Math.ceil(sorted.length / TABLE_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
-  const paged = filtered.slice(
+  const paged = sorted.slice(
     (currentPage - 1) * TABLE_PAGE_SIZE,
     currentPage * TABLE_PAGE_SIZE,
   );
@@ -159,15 +206,15 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
           <Table bare>
             <THead>
               <tr className="border-b border-border">
-                <Th>Facility</Th>
-                <Th>Source</Th>
-                <Th>Type</Th>
-                <Th>Location</Th>
-                <Th numeric>Courts</Th>
-                <Th numeric>Indoor / outdoor</Th>
-                <Th>Surface</Th>
-                <Th>Lights</Th>
-                <Th>Access</Th>
+                <SortableTh label="Facility" column="name" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+                <SortableTh label="Source" column="source" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+                <SortableTh label="Type" column="type" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+                <SortableTh label="Location" column="location" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+                <SortableTh label="Courts" column="courts" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+                <SortableTh label="Indoor / outdoor" column="indoorOutdoor" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+                <SortableTh label="Surface" column="surface" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+                <SortableTh label="Lights" column="lights" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+                <SortableTh label="Access" column="access" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
               </tr>
             </THead>
             <tbody>
@@ -224,7 +271,7 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
           </Table>
           <TablePager
             page={currentPage}
-            total={filtered.length}
+            total={sorted.length}
             onPageChange={setPage}
           />
         </div>

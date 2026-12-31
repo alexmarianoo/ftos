@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { SortableTh } from "@/components/sortable-th";
 import { Badge, Button, Field, Select, Table, Td, Textarea, Th, THead } from "@/components/ui";
+import { sortRows, type SortValue } from "@/lib/table-sort";
+import { useTableSort } from "@/lib/use-table-sort";
 import { resolveReviewTask } from "@/lib/ci/actions";
 import type { CiSnapshot } from "@/lib/ci/types";
 
@@ -12,16 +15,29 @@ export function CiDataReviewTab({ snapshot }: { snapshot: CiSnapshot }) {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const { sortKey, direction, toggleSort } = useTableSort<
+    "task" | "type" | "severity" | "status"
+  >();
 
   const types = [...new Set(snapshot.reviewTasks.map((task) => task.task_type))];
   const rows = useMemo(() => {
-    return snapshot.reviewTasks.filter((task) => {
+    const filtered = snapshot.reviewTasks.filter((task) => {
       if (status && task.status !== status) return false;
       if (severity && task.severity !== severity) return false;
       if (taskType && task.task_type !== taskType) return false;
       return true;
     });
-  }, [severity, snapshot.reviewTasks, status, taskType]);
+    if (!sortKey) return filtered;
+    return sortRows(filtered, (task) => {
+      const values: Record<string, SortValue> = {
+        task: task.title,
+        type: task.task_type,
+        severity: task.severity,
+        status: task.status,
+      };
+      return values[sortKey] ?? null;
+    }, direction);
+  }, [direction, severity, snapshot.reviewTasks, sortKey, status, taskType]);
 
   function act(id: string, next: "approved" | "rejected" | "resolved") {
     startTransition(async () => {
@@ -66,10 +82,10 @@ export function CiDataReviewTab({ snapshot }: { snapshot: CiSnapshot }) {
       <Table>
         <THead>
           <tr className="border-b border-border">
-            <Th>Task</Th>
-            <Th>Type</Th>
-            <Th>Severity</Th>
-            <Th>Status</Th>
+            <SortableTh label="Task" column="task" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+            <SortableTh label="Type" column="type" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+            <SortableTh label="Severity" column="severity" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+            <SortableTh label="Status" column="status" sortKey={sortKey} direction={direction} onSort={toggleSort} />
             <Th>Resolution</Th>
           </tr>
         </THead>
