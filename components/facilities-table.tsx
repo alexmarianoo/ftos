@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { createManualFacility } from "@/app/actions";
 import { SortableTh } from "@/components/sortable-th";
+import { TotalsCards } from "@/components/totals-cards";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import {
   Badge,
@@ -21,6 +22,12 @@ import {
   FACILITY_SOURCES,
   US_STATES,
 } from "@/lib/constants";
+import {
+  peoplePerCourt,
+  populationForStates,
+  SEARCH_POPULATION_HINT,
+  sumCourtCounts,
+} from "@/lib/facility-totals";
 import { formatNumber, safeHttpUrl, toNumber } from "@/lib/format";
 import { sortRows, type SortValue } from "@/lib/table-sort";
 import { useTableSort } from "@/lib/use-table-sort";
@@ -62,7 +69,13 @@ function facilitySortValue(row: FacilityTableRow, key: FacilitySortKey): SortVal
   }
 }
 
-export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[] }) {
+export function FacilitiesTable({
+  facilities,
+  populationByState,
+}: {
+  facilities: FacilityTableRow[];
+  populationByState: Record<string, number>;
+}) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [source, setSource] = useState("");
@@ -118,8 +131,21 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
     currentPage * TABLE_PAGE_SIZE,
   );
 
+  const courts = sumCourtCounts(filtered);
+  const searchActive = query.length > 0;
+  const people = searchActive
+    ? null
+    : peoplePerCourt(populationForStates(populationByState, state), courts);
+
   return (
     <div className="space-y-6">
+      <TotalsCards
+        facilities={filtered.length}
+        courts={courts}
+        peoplePerCourt={people}
+        peopleDigits={0}
+        peopleHint={searchActive ? SEARCH_POPULATION_HINT : undefined}
+      />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Field label="Search">

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { SortableTh } from "@/components/sortable-th";
+import { TotalsCards } from "@/components/totals-cards";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import { Badge, EmptyState, Field, Input, Select, Table, Td, Th, THead } from "@/components/ui";
 import { US_STATES } from "@/lib/constants";
@@ -146,28 +147,11 @@ export function MarketsTable({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[var(--radius-card)] border border-border bg-card px-4 py-3">
-          <p className="text-xs font-medium text-muted-foreground">Facilities</p>
-          <p className="mt-1 text-[1.75rem] font-semibold leading-9 tracking-[-0.02em] tabular-nums">
-            {formatNumber(totals.facilities)}
-          </p>
-        </div>
-        <div className="rounded-[var(--radius-card)] border border-border bg-card px-4 py-3">
-          <p className="text-xs font-medium text-muted-foreground">Courts</p>
-          <p className="mt-1 text-[1.75rem] font-semibold leading-9 tracking-[-0.02em] tabular-nums">
-            {formatNumber(totals.courts)}
-          </p>
-        </div>
-        <div className="rounded-[var(--radius-card)] border border-border bg-card px-4 py-3">
-          <p className="text-xs font-medium text-muted-foreground">People per Court</p>
-          <p className="mt-1 text-[1.75rem] font-semibold leading-9 tracking-[-0.02em] tabular-nums">
-            {totals.peoplePerCourt == null
-              ? "—"
-              : formatNumber(totals.peoplePerCourt, 1)}
-          </p>
-        </div>
-      </div>
+      <TotalsCards
+        facilities={totals.facilities}
+        courts={totals.courts}
+        peoplePerCourt={totals.peoplePerCourt}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={includeOsmCourts ? "info" : "neutral"}>
