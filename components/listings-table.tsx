@@ -112,24 +112,29 @@ export function ListingsTable({ listings }: { listings: ListingTableRow[] }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Field label="Search">
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Title, city, source…"
-            />
-          </Field>
-          <Field label="State">
-            <Select value={state} onChange={(event) => setState(event.target.value)}>
-              <option value="">All</option>
-              {US_STATES.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.code}
-                </option>
-              ))}
-            </Select>
-          </Field>
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+          <div className="min-w-[12rem] flex-1">
+            <Field label="Search">
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Title, city, source…"
+              />
+            </Field>
+          </div>
+          <div className="w-full sm:w-28">
+            <Field label="State">
+              <Select value={state} onChange={(event) => setState(event.target.value)}>
+                <option value="">All</option>
+                {US_STATES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.code}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          <div className="w-full sm:w-44">
           <Field label="Status">
             <Select value={status} onChange={(event) => setStatus(event.target.value)}>
               <option value="">All</option>
@@ -140,6 +145,8 @@ export function ListingsTable({ listings }: { listings: ListingTableRow[] }) {
               ))}
             </Select>
           </Field>
+          </div>
+          <div className="w-full sm:w-44">
           <Field label="Type">
             <Select value={dealType} onChange={(event) => setDealType(event.target.value)}>
               <option value="">All</option>
@@ -150,6 +157,7 @@ export function ListingsTable({ listings }: { listings: ListingTableRow[] }) {
               ))}
             </Select>
           </Field>
+          </div>
         </div>
         <Button type="button" className="lg:mb-0" onClick={() => setOpen(true)}>
           Add Land Listing

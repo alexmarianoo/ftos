@@ -64,8 +64,6 @@ export function MarketsTable({
 }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
-  const [county, setCounty] = useState("");
-  const [countyQuery, setCountyQuery] = useState("");
   const [minHouseholdIncome, setMinHouseholdIncome] = useState("");
   const [page, setPage] = useState(1);
   const { sortKey, direction, toggleSort } = useTableSort<MarketSortKey>(
@@ -73,25 +71,15 @@ export function MarketsTable({
     "desc",
   );
 
-  const counties = useMemo(() => {
-    const names = new Set<string>();
-    for (const row of markets) {
-      if (state && row.state_code !== state) continue;
-      if (row.county_name) names.add(row.county_name);
-    }
-    const needle = countyQuery.trim().toLowerCase();
-    return [...names]
-      .filter((name) => !needle || name.toLowerCase().includes(needle))
-      .sort((a, b) => a.localeCompare(b, "en"));
-  }, [markets, state, countyQuery]);
-
   const filtered = useMemo(() => {
     const min = toNumber(minHouseholdIncome);
+    const needle = query.trim().toLowerCase();
     return markets.filter((row) => {
       if (state && row.state_code !== state) return false;
-      if (county && row.county_name !== county) return false;
-      if (query && !row.name.toLowerCase().includes(query.toLowerCase())) {
-        return false;
+      if (needle) {
+        const city = row.name.toLowerCase();
+        const county = (row.county_name ?? "").toLowerCase();
+        if (!city.includes(needle) && !county.includes(needle)) return false;
       }
       if (min != null) {
         const income = toNumber(row.median_household_income);
@@ -99,7 +87,7 @@ export function MarketsTable({
       }
       return true;
     });
-  }, [markets, query, state, county, minHouseholdIncome]);
+  }, [markets, query, state, minHouseholdIncome]);
 
   const totals = useMemo(() => {
     let facilities = 0;
@@ -162,69 +150,49 @@ export function MarketsTable({
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Field label="City">
-          <Input
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(1);
-            }}
-            placeholder="Filter by name"
-          />
-        </Field>
-        <Field label="State">
-          <Select
-            value={state}
-            onChange={(event) => {
-              setState(event.target.value);
-              setCounty("");
-              setCountyQuery("");
-              setPage(1);
-            }}
-          >
-            <option value="">All</option>
-            {US_STATES.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.code}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="County">
-          <div className="space-y-2">
+      <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
+        <div className="min-w-[12rem] flex-1">
+          <Field label="City or county">
             <Input
-              value={countyQuery}
-              onChange={(event) => setCountyQuery(event.target.value)}
-              placeholder="Search counties"
-              aria-label="Search counties"
-            />
-            <Select
-              value={county}
+              value={query}
               onChange={(event) => {
-                setCounty(event.target.value);
+                setQuery(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Search city or county"
+            />
+          </Field>
+        </div>
+        <div className="w-full sm:w-28">
+          <Field label="State">
+            <Select
+              value={state}
+              onChange={(event) => {
+                setState(event.target.value);
                 setPage(1);
               }}
             >
               <option value="">All</option>
-              {counties.map((name) => (
-                <option key={name} value={name}>
-                  {name}
+              {US_STATES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.code}
                 </option>
               ))}
             </Select>
-          </div>
-        </Field>
-        <Field label="Minimum household income (USD)">
-          <Input
-            type="number"
-            value={minHouseholdIncome}
-            onChange={(event) => {
-              setMinHouseholdIncome(event.target.value);
-              setPage(1);
-            }}
-          />
-        </Field>
+          </Field>
+        </div>
+        <div className="w-full sm:w-60">
+          <Field label="Minimum household income (USD)">
+            <Input
+              type="number"
+              value={minHouseholdIncome}
+              onChange={(event) => {
+                setMinHouseholdIncome(event.target.value);
+                setPage(1);
+              }}
+            />
+          </Field>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-card">

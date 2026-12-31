@@ -5,7 +5,7 @@ import L from "leaflet";
 import { useMap } from "react-leaflet";
 import { formatScore } from "@/lib/ci/format";
 import type { mapFacilities } from "@/lib/ci/analyze";
-import { formatNumber, formatUsdPrecise } from "@/lib/format";
+import { escapeHtml, formatNumber, formatUsdPrecise } from "@/lib/format";
 
 type CiMapFacility = ReturnType<typeof mapFacilities>[number];
 
@@ -53,7 +53,8 @@ export function CiMapLayer({
         fillColor: "#93c5fd",
         fillOpacity: 0.95,
       });
-      const operators = item.operators.map((operator) => operator.name).join(", ") || "—";
+      const operators =
+        item.operators.map((operator) => escapeHtml(operator.name)).join(", ") || "—";
       const price =
         item.priceMin == null
           ? "—"
@@ -62,7 +63,7 @@ export function CiMapLayer({
             : `${formatUsdPrecise(item.priceMin)}–${formatUsdPrecise(item.priceMax)}`;
       marker.bindPopup(
         `<div class="space-y-1 text-sm">
-          <p><strong>${item.facility.name}</strong></p>
+          <p><strong>${escapeHtml(item.facility.name)}</strong></p>
           <p>Operators: ${operators}</p>
           <p>Courts: ${formatNumber(item.facility.total_courts)}</p>
           <p>Price range: ${price}</p>
