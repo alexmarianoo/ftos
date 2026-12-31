@@ -28,9 +28,23 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [source, setSource] = useState("");
+  const [facilityType, setFacilityType] = useState("");
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+
+  const facilityTypes = useMemo(() => {
+    const types = new Set<string>();
+    let hasMissing = false;
+    for (const item of facilities) {
+      if (item.facility_type) types.add(item.facility_type);
+      else hasMissing = true;
+    }
+    return {
+      values: [...types].sort((a, b) => a.localeCompare(b, "en")),
+      hasMissing,
+    };
+  }, [facilities]);
 
   const filtered = useMemo(() => {
     return facilities.filter((item) => {
@@ -38,9 +52,17 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
       if (query && !haystack.includes(query.toLowerCase())) return false;
       if (state && item.state_code !== state) return false;
       if (source && item.source !== source) return false;
+      if (facilityType === "__missing__" && item.facility_type) return false;
+      if (
+        facilityType &&
+        facilityType !== "__missing__" &&
+        item.facility_type !== facilityType
+      ) {
+        return false;
+      }
       return true;
     });
-  }, [facilities, query, state, source]);
+  }, [facilities, query, state, source, facilityType]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / TABLE_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
@@ -52,7 +74,7 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Field label="Search">
             <Input
               value={query}
@@ -95,6 +117,25 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
               ))}
             </Select>
           </Field>
+          <Field label="Type">
+            <Select
+              value={facilityType}
+              onChange={(event) => {
+                setFacilityType(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All</option>
+              {facilityTypes.values.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+              {facilityTypes.hasMissing ? (
+                <option value="__missing__">—</option>
+              ) : null}
+            </Select>
+          </Field>
         </div>
         <Button type="button" onClick={() => setOpen(true)}>
           Add court
@@ -120,6 +161,7 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
               <tr className="border-b border-border">
                 <Th>Facility</Th>
                 <Th>Source</Th>
+                <Th>Type</Th>
                 <Th>Location</Th>
                 <Th numeric>Courts</Th>
                 <Th numeric>Indoor / outdoor</Th>
@@ -155,6 +197,7 @@ export function FacilitiesTable({ facilities }: { facilities: FacilityTableRow[]
                           facility.source}
                       </Badge>
                     </Td>
+                    <Td>{facility.facility_type ?? "—"}</Td>
                     <Td>
                       {facility.city ?? "—"}, {facility.state_code ?? "—"}
                       <p className="text-xs text-muted-foreground">{facility.address ?? "—"}</p>
