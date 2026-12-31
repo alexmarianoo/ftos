@@ -1,27 +1,21 @@
 "use client";
 
 import {
-  CITY_MARKER_STROKE,
   FACILITY_COURT_TIERS,
   LISTING_MARKER_FILL,
   LISTING_MARKER_STROKE,
   USTA_MARKER_FILL,
   USTA_MARKER_STROKE,
-  incomeColor,
 } from "@/lib/constants";
 
 export function MapLegend({
   showFacilities,
   showListings,
-  showCities,
-  showCi = false,
 }: {
   showFacilities: boolean;
   showListings: boolean;
-  showCities: boolean;
-  showCi?: boolean;
 }) {
-  if (!showFacilities && !showListings && !showCities && !showCi) return null;
+  if (!showFacilities && !showListings) return null;
 
   return (
     <div className="pointer-events-none absolute bottom-4 left-4 z-[500] max-h-[70vh] overflow-y-auto rounded-[var(--radius-card)] border border-border bg-card p-3 text-xs text-foreground">
@@ -62,49 +56,12 @@ export function MapLegend({
             </p>
           </li>
         ) : null}
-        {showCi ? (
-          <LegendItem fill="#93c5fd" stroke="#1e3a8a" label="Competitive Intelligence facilities" />
-        ) : null}
         {showListings ? (
           <LegendItem
             fill={LISTING_MARKER_FILL}
             stroke={LISTING_MARKER_STROKE}
             label="Land Listings"
           />
-        ) : null}
-        {showCities ? (
-          <>
-            <LegendItem
-              fill={incomeColor(65000)}
-              stroke={CITY_MARKER_STROKE}
-              label="Cities: $60,000+ per capita"
-            />
-            <LegendItem
-              fill={incomeColor(50000)}
-              stroke={CITY_MARKER_STROKE}
-              label="Cities: $45,000–$59,999"
-            />
-            <LegendItem
-              fill={incomeColor(40000)}
-              stroke={CITY_MARKER_STROKE}
-              label="Cities: $35,000–$44,999"
-            />
-            <LegendItem
-              fill={incomeColor(30000)}
-              stroke={CITY_MARKER_STROKE}
-              label="Cities: $25,000–$34,999"
-            />
-            <LegendItem
-              fill={incomeColor(20000)}
-              stroke={CITY_MARKER_STROKE}
-              label="Cities: under $25,000"
-            />
-            <LegendItem
-              fill={incomeColor(null)}
-              stroke={CITY_MARKER_STROKE}
-              label="Cities: income unknown"
-            />
-          </>
         ) : null}
       </ul>
     </div>

@@ -6,7 +6,7 @@ export default function MapPage() {
     <div className="space-y-5">
       <PageHeader
         title="Map"
-        description="National view of tennis courts, land listings, and per capita income. Use the DFW / Texas shortcut for the priority market."
+        description="National view of tennis courts and land listings."
       />
       <MapPageClient />
     </div>

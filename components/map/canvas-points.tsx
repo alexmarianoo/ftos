@@ -5,14 +5,12 @@ import L from "leaflet";
 import { Popup, useMap } from "react-leaflet";
 import {
   DEAL_TYPE_LABELS,
-  CITY_MARKER_STROKE,
   LISTING_MARKER_FILL,
   LISTING_MARKER_STROKE,
   LISTING_STATUS_LABELS,
   facilityColor,
   facilityMarkerRadius,
   facilityStroke,
-  incomeColor,
 } from "@/lib/constants";
 import {
   escapeHtml,
@@ -23,28 +21,23 @@ import {
   formatUsdMonthly,
   safeHttpUrl,
 } from "@/lib/format";
-import type { MapCity, MapFacility, MapListing } from "@/lib/types";
+import type { MapFacility, MapListing } from "@/lib/types";
 import type { DealType, ListingStatus } from "@/lib/types";
 
 type SelectedPoint =
-  | { kind: "city"; item: MapCity }
   | { kind: "facility"; item: MapFacility }
   | { kind: "listing"; item: MapListing };
 
 export function CanvasPoints({
   facilities,
   listings,
-  cities,
   showFacilities,
   showListings,
-  showCities,
 }: {
   facilities: MapFacility[];
   listings: MapListing[];
-  cities: MapCity[];
   showFacilities: boolean;
   showListings: boolean;
-  showCities: boolean;
 }) {
   const map = useMap();
   const [selected, setSelected] = useState<SelectedPoint | null>(null);
@@ -52,25 +45,6 @@ export function CanvasPoints({
   useEffect(() => {
     const renderer = L.canvas({ padding: 0.5 });
     const layer = L.layerGroup().addTo(map);
-
-    if (showCities) {
-      for (const city of cities) {
-        if (city.latitude == null || city.longitude == null) continue;
-        const marker = L.circleMarker(
-          [city.latitude as number, city.longitude as number],
-          {
-            renderer,
-            radius: 8,
-            color: CITY_MARKER_STROKE,
-            weight: 1,
-            fillColor: incomeColor(city.per_capita_income),
-            fillOpacity: 0.75,
-          },
-        );
-        marker.on("click", () => setSelected({ kind: "city", item: city }));
-        marker.addTo(layer);
-      }
-    }
 
     if (showFacilities) {
       for (const facility of facilities) {
@@ -115,40 +89,9 @@ export function CanvasPoints({
     return () => {
       map.removeLayer(layer);
     };
-  }, [
-    cities,
-    facilities,
-    listings,
-    map,
-    showCities,
-    showFacilities,
-    showListings,
-  ]);
+  }, [facilities, listings, map, showFacilities, showListings]);
 
   if (!selected) return null;
-
-  if (selected.kind === "city") {
-    const city = selected.item;
-    if (city.latitude == null || city.longitude == null) return null;
-    return (
-      <Popup
-        position={[city.latitude, city.longitude]}
-        eventHandlers={{ remove: () => setSelected(null) }}
-      >
-        <div className="space-y-1 text-sm">
-          <p className="font-semibold">
-            {city.name}, {city.state_code}
-          </p>
-          <p>County: {city.county_name ?? "—"}</p>
-          <p>Population: {formatNumber(city.population)}</p>
-          <p>Per capita income: {formatUsd(city.per_capita_income)}</p>
-          <p>
-            Median household income: {formatUsd(city.median_household_income)}
-          </p>
-        </div>
-      </Popup>
-    );
-  }
 
   if (selected.kind === "facility") {
     const facility = selected.item;
