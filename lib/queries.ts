@@ -1,16 +1,16 @@
-import { fetchAllRows } from "@/lib/paginate";
+import { exactCount, fetchAllRows } from "@/lib/paginate";
 import { createClient } from "@/lib/supabase/server";
 import type {
   AgentRun,
-  LandListing,
+  ListingTableRow,
   MapCity,
   MapFacility,
   MapListing,
   MarketRow,
-  MarketScore,
+  MarketScoreSummary,
   ScoreSettings,
   TennisFacility,
-  City,
+  MarketCity,
 } from "@/lib/types";
 
 const MAP_FACILITY_COLUMNS =
@@ -19,6 +19,12 @@ const MAP_LISTING_COLUMNS =
   "id, title, source, source_url, deal_type, status, address, city, state_code, acres, sqft, monthly_price_usd, sale_price_usd, zoning, fits_courts_estimate, notes, latitude, longitude";
 const MAP_CITY_COLUMNS =
   "id, name, state_code, state_name, county_name, population, per_capita_income, median_household_income, latitude, longitude";
+const LISTING_TABLE_COLUMNS =
+  "id, title, source, source_url, deal_type, status, address, city, state_code, acres, sqft, monthly_price_usd, sale_price_usd, zoning, fits_courts_estimate, notes, latitude, longitude, last_seen_at";
+const MARKET_CITY_COLUMNS =
+  "id, name, state_code, county_name, population, per_capita_income, median_household_income";
+const MARKET_SCORE_COLUMNS =
+  "city_id, total_facilities, total_courts, people_per_court, opportunity_score";
 
 export async function getMapData(): Promise<{
   facilities: MapFacility[];
@@ -28,24 +34,24 @@ export async function getMapData(): Promise<{
   const supabase = await createClient();
 
   const [facilities, listings, cities] = await Promise.all([
-    fetchAllRows<MapFacility>((from, to) =>
+    fetchAllRows<MapFacility>((from, to, withCount) =>
       supabase
         .from("tennis_facilities")
-        .select(MAP_FACILITY_COLUMNS, { count: "exact" })
+        .select(MAP_FACILITY_COLUMNS, exactCount(withCount))
         .order("id", { ascending: true })
         .range(from, to),
     ),
-    fetchAllRows<MapListing>((from, to) =>
+    fetchAllRows<MapListing>((from, to, withCount) =>
       supabase
         .from("land_listings")
-        .select(MAP_LISTING_COLUMNS, { count: "exact" })
+        .select(MAP_LISTING_COLUMNS, exactCount(withCount))
         .order("id", { ascending: true })
         .range(from, to),
     ),
-    fetchAllRows<MapCity>((from, to) =>
+    fetchAllRows<MapCity>((from, to, withCount) =>
       supabase
         .from("cities")
-        .select(MAP_CITY_COLUMNS, { count: "exact" })
+        .select(MAP_CITY_COLUMNS, exactCount(withCount))
         .order("id", { ascending: true })
         .range(from, to),
     ),
@@ -54,12 +60,12 @@ export async function getMapData(): Promise<{
   return { facilities, listings, cities };
 }
 
-export async function getLandListings(): Promise<LandListing[]> {
+export async function getLandListings(): Promise<ListingTableRow[]> {
   const supabase = await createClient();
-  const listings = await fetchAllRows<LandListing>((from, to) =>
+  const listings = await fetchAllRows<ListingTableRow>((from, to, withCount) =>
     supabase
       .from("land_listings")
-      .select("*", { count: "exact" })
+      .select(LISTING_TABLE_COLUMNS, exactCount(withCount))
       .order("id", { ascending: true })
       .range(from, to),
   );
@@ -73,10 +79,10 @@ export async function getLandListings(): Promise<LandListing[]> {
 
 export async function getTennisFacilities(): Promise<TennisFacility[]> {
   const supabase = await createClient();
-  const facilities = await fetchAllRows<TennisFacility>((from, to) =>
+  const facilities = await fetchAllRows<TennisFacility>((from, to, withCount) =>
     supabase
       .from("tennis_facilities")
-      .select("*", { count: "exact" })
+      .select("*", exactCount(withCount))
       .order("id", { ascending: true })
       .range(from, to),
   );
@@ -87,18 +93,18 @@ export async function getTennisFacilities(): Promise<TennisFacility[]> {
 export async function getMarkets(): Promise<MarketRow[]> {
   const supabase = await createClient();
   const [cities, scores] = await Promise.all([
-    fetchAllRows<City>((from, to) =>
+    fetchAllRows<MarketCity>((from, to, withCount) =>
       supabase
         .from("cities")
-        .select("*", { count: "exact" })
+        .select(MARKET_CITY_COLUMNS, exactCount(withCount))
         .order("id", { ascending: true })
         .range(from, to),
     ),
-    fetchAllRows<MarketScore>((from, to) =>
+    fetchAllRows<MarketScoreSummary>((from, to, withCount) =>
       supabase
         .from("market_scores")
-        .select("*", { count: "exact" })
-        .order("id", { ascending: true })
+        .select(MARKET_SCORE_COLUMNS, exactCount(withCount))
+        .order("city_id", { ascending: true })
         .range(from, to),
     ),
   ]);

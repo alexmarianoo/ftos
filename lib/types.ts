@@ -3,6 +3,29 @@ import type { Tables } from "@/lib/database.types";
 export type City = Tables<"cities">;
 export type TennisFacility = Tables<"tennis_facilities">;
 export type LandListing = Tables<"land_listings">;
+
+export type ListingTableRow = Pick<
+  LandListing,
+  | "id"
+  | "title"
+  | "source"
+  | "source_url"
+  | "deal_type"
+  | "status"
+  | "address"
+  | "city"
+  | "state_code"
+  | "acres"
+  | "sqft"
+  | "monthly_price_usd"
+  | "sale_price_usd"
+  | "zoning"
+  | "fits_courts_estimate"
+  | "notes"
+  | "latitude"
+  | "longitude"
+  | "last_seen_at"
+>;
 export type MarketScore = Tables<"market_scores">;
 export type AgentRun = Tables<"agent_runs">;
 export type ScoreSettings = Tables<"score_settings">;
@@ -20,8 +43,28 @@ export type FacilitySource = "usta" | "osm" | "google_places" | "manual";
 
 export type AgentRunStatus = "running" | "completed" | "failed";
 
-export type MarketRow = City & {
-  market_scores: MarketScore | MarketScore[] | null;
+export type MarketCity = Pick<
+  City,
+  | "id"
+  | "name"
+  | "state_code"
+  | "county_name"
+  | "population"
+  | "per_capita_income"
+  | "median_household_income"
+>;
+
+export type MarketScoreSummary = Pick<
+  MarketScore,
+  | "city_id"
+  | "total_facilities"
+  | "total_courts"
+  | "people_per_court"
+  | "opportunity_score"
+>;
+
+export type MarketRow = MarketCity & {
+  market_scores: MarketScoreSummary | MarketScoreSummary[] | null;
 };
 
 export type MapCity = Pick<

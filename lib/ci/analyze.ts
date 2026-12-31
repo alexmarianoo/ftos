@@ -4,7 +4,7 @@ import { facilityAceInput, scoreFacilityOperator } from "@/lib/ci/scoring/from-r
 import { haversineMiles } from "@/lib/ci/scoring/geo";
 import { todayIsoDate } from "@/lib/ci/format";
 import type { CiSnapshot } from "@/lib/ci/types";
-import type { LandListing } from "@/lib/types";
+import type { ListingTableRow } from "@/lib/types";
 
 export function activeScoreConfig(snapshot: CiSnapshot) {
   const active =
@@ -88,7 +88,7 @@ export function mapFacilities(snapshot: CiSnapshot) {
 }
 
 export function analyzeListing(
-  listing: LandListing,
+  listing: ListingTableRow,
   snapshot: CiSnapshot,
   radiusMiles: number,
 ) {

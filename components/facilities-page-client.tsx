@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FacilitiesTable } from "@/components/facilities-table";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { loadTennisFacilities } from "@/lib/client-queries";
 import type { FacilityTableRow } from "@/lib/types";
 
@@ -33,7 +34,7 @@ export function FacilitiesPageClient() {
     return <p className="text-sm text-error-fg">{error}</p>;
   }
   if (!facilities) {
-    return <p className="text-sm text-muted-foreground">Loading tennis courts…</p>;
+    return <PageSkeleton label="Loading tennis courts…" />;
   }
   return <FacilitiesTable facilities={facilities} />;
 }

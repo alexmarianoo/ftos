@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Button, Field, Input, Select } from "@/components/ui";
 import {
   LISTING_STATUS_LABELS,
@@ -53,15 +54,12 @@ export function MapPageClient() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([loadMapData(), loadCiSnapshot()])
-      .then(([data, snapshot]) => {
+    loadMapData()
+      .then((data) => {
         if (cancelled) return;
         setFacilities(data.facilities);
         setListings(data.listings);
         setCities(data.cities);
-        const mapped = mapFacilities(snapshot);
-        setCiFacilities(mapped);
-        setUnmappedCiCount(mapped.filter((item) => !item.mapped).length);
         setLoading(false);
       })
       .catch((caught: unknown) => {
@@ -70,6 +68,19 @@ export function MapPageClient() {
           caught instanceof Error ? caught.message : "Could not load map data.",
         );
         setLoading(false);
+      });
+
+    loadCiSnapshot()
+      .then((snapshot) => {
+        if (cancelled) return;
+        const mapped = mapFacilities(snapshot);
+        setCiFacilities(mapped);
+        setUnmappedCiCount(mapped.filter((item) => !item.mapped).length);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setCiFacilities([]);
+        setUnmappedCiCount(0);
       });
     return () => {
       cancelled = true;
@@ -156,7 +167,7 @@ export function MapPageClient() {
     return <p className="text-sm text-error-fg">{loadError}</p>;
   }
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Loading map data…</p>;
+    return <PageSkeleton label="Loading map data…" />;
   }
 
   return (
