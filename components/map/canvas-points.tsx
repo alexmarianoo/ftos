@@ -15,6 +15,7 @@ import {
   incomeColor,
 } from "@/lib/constants";
 import {
+  escapeHtml,
   formatAcres,
   formatNumber,
   formatSqft,
@@ -82,7 +83,7 @@ export function CanvasPoints({
           fillOpacity: 0.9,
         });
         marker.bindTooltip(
-          `${facility.name} · Court count: ${formatNumber(facility.court_count)}`,
+          `${escapeHtml(facility.name)} · Court count: ${formatNumber(facility.court_count)}`,
           { direction: "top", opacity: 0.95 },
         );
         marker.on("click", () =>
