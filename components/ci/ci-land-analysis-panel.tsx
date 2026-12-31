@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SortableTh } from "@/components/sortable-th";
 import { Button, Field, MissingValue, Select, Table, Td, Th, THead } from "@/components/ui";
+import { sortRows, type SortValue } from "@/lib/table-sort";
+import { useTableSort } from "@/lib/use-table-sort";
 import { analyzeListing } from "@/lib/ci/analyze";
 import { loadCiSnapshot } from "@/lib/ci/client-queries";
 import { downloadTextFile, toCsv } from "@/lib/ci/export";
@@ -14,6 +17,9 @@ export function CiLandAnalysisPanel({ listing }: { listing: ListingTableRow }) {
   const [snapshot, setSnapshot] = useState<CiSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [radius, setRadius] = useState(3);
+  const { sortKey, direction, toggleSort } = useTableSort<
+    "facility" | "miles" | "cts" | "dcs" | "ece"
+  >("miles", "asc");
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +47,20 @@ export function CiLandAnalysisPanel({ listing }: { listing: ListingTableRow }) {
     return <p className="text-sm text-muted-foreground">Loading competitive analysis…</p>;
   }
 
-  const exportRows = analysis.nearby.map((item) => ({
+  const nearby = sortKey
+    ? sortRows(analysis.nearby, (item) => {
+        const values: Record<string, SortValue> = {
+          facility: item.facility.name,
+          miles: item.distance,
+          cts: item.score?.cts.cts ?? item.score?.cts.ctsMax ?? null,
+          dcs: item.score?.dcs.dcs ?? null,
+          ece: item.score?.ece.ece ?? null,
+        };
+        return values[sortKey] ?? null;
+      }, direction)
+    : analysis.nearby;
+
+  const exportRows = nearby.map((item) => ({
     facility: item.facility.name,
     operators: item.operators.map((operator) => operator.name).join("; "),
     straight_line_miles: item.distance,
@@ -74,16 +93,16 @@ export function CiLandAnalysisPanel({ listing }: { listing: ListingTableRow }) {
       <Table>
         <THead>
           <tr className="border-b border-border">
-            <Th>Facility</Th>
-            <Th numeric>Miles</Th>
+            <SortableTh label="Facility" column="facility" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+            <SortableTh label="Miles" column="miles" sortKey={sortKey} direction={direction} onSort={toggleSort} numeric />
             <Th>Drive time</Th>
-            <Th numeric>CTS</Th>
-            <Th numeric>DCS</Th>
-            <Th numeric>ECE</Th>
+            <SortableTh label="CTS" column="cts" sortKey={sortKey} direction={direction} onSort={toggleSort} numeric />
+            <SortableTh label="DCS" column="dcs" sortKey={sortKey} direction={direction} onSort={toggleSort} numeric />
+            <SortableTh label="ECE" column="ece" sortKey={sortKey} direction={direction} onSort={toggleSort} numeric />
           </tr>
         </THead>
         <tbody>
-          {analysis.nearby.map((item) => (
+          {nearby.map((item) => (
             <tr key={item.facility.id} className="border-b border-border last:border-b-0">
               <Td>
                 <p className="font-medium">{item.facility.name}</p>

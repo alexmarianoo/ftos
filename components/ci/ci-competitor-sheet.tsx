@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Badge, Button, Field, Input, MissingValue, Select, Sheet, Table, Td, Th, THead } from "@/components/ui";
+import { useMemo, useState, useTransition } from "react";
+import { SortableTh } from "@/components/sortable-th";
+import { Badge, Button, Field, Input, MissingValue, Select, Sheet, Table, Td, THead } from "@/components/ui";
+import { sortRows, type SortValue } from "@/lib/table-sort";
+import { useTableSort } from "@/lib/use-table-sort";
 import { createMembership, createPricingOffer, linkFacility, upsertCompetitor } from "@/lib/ci/actions";
 import { activeScoreConfig } from "@/lib/ci/analyze";
 import { formatScore } from "@/lib/ci/format";
@@ -24,6 +27,21 @@ export function CiCompetitorSheet({
   const facilities = links
     .map((link) => snapshot.facilities.find((facility) => facility.id === link.facility_id))
     .filter((item): item is NonNullable<typeof item> => item != null);
+  const { sortKey, direction, toggleSort } = useTableSort<
+    "name" | "city" | "courts" | "geocode"
+  >();
+  const sortedFacilities = useMemo(() => {
+    if (!sortKey) return facilities;
+    return sortRows(facilities, (facility) => {
+      const values: Record<string, SortValue> = {
+        name: facility.name,
+        city: facility.postal_city,
+        courts: facility.total_courts,
+        geocode: facility.geocode_status,
+      };
+      return values[sortKey] ?? null;
+    }, direction);
+  }, [direction, facilities, sortKey]);
   const programs = snapshot.programs.filter((item) => item.competitor_id === competitor.id);
   const offers = snapshot.offers.filter((item) => item.competitor_id === competitor.id);
   const memberships = snapshot.memberships.filter((item) => item.competitor_id === competitor.id);
@@ -88,14 +106,14 @@ export function CiCompetitorSheet({
           <Table>
             <THead>
               <tr className="border-b border-border">
-                <Th>Facility</Th>
-                <Th>City</Th>
-                <Th numeric>Courts</Th>
-                <Th>Geocode</Th>
+                <SortableTh label="Facility" column="name" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+                <SortableTh label="City" column="city" sortKey={sortKey} direction={direction} onSort={toggleSort} />
+                <SortableTh label="Courts" column="courts" sortKey={sortKey} direction={direction} onSort={toggleSort} numeric />
+                <SortableTh label="Geocode" column="geocode" sortKey={sortKey} direction={direction} onSort={toggleSort} />
               </tr>
             </THead>
             <tbody>
-              {facilities.map((facility) => (
+              {sortedFacilities.map((facility) => (
                 <tr key={facility.id} className="border-b border-border last:border-b-0">
                   <Td>{facility.name}</Td>
                   <Td>{facility.postal_city ?? "—"}</Td>

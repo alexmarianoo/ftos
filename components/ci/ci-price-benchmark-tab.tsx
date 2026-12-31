@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SortableTh } from "@/components/sortable-th";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
-import { Field, Input, MissingValue, Select, Table, Td, Th, THead } from "@/components/ui";
+import { Field, Input, MissingValue, Select, Table, Td, THead } from "@/components/ui";
 import { activeScoreConfig } from "@/lib/ci/analyze";
 import { costRatio, monthlyEquivalent, priceScoreFromRatio } from "@/lib/ci/scoring";
 import { offerToPriceInput } from "@/lib/ci/scoring/from-records";
 import type { CiSnapshot } from "@/lib/ci/types";
 import { formatNumber, formatUsdPrecise, safeHttpUrl } from "@/lib/format";
+import { sortRows, type SortValue } from "@/lib/table-sort";
+import { useTableSort } from "@/lib/use-table-sort";
 
 export function CiPriceBenchmarkTab({ snapshot }: { snapshot: CiSnapshot }) {
   const config = activeScoreConfig(snapshot);
@@ -17,8 +20,20 @@ export function CiPriceBenchmarkTab({ snapshot }: { snapshot: CiSnapshot }) {
   const [modality, setModality] = useState("");
   const [evidence, setEvidence] = useState("");
   const [page, setPage] = useState(1);
+  const { sortKey, direction, toggleSort } = useTableSort<
+    | "offer"
+    | "competitor"
+    | "city"
+    | "advertised"
+    | "monthly"
+    | "ratio"
+    | "priceScore"
+    | "evidence"
+    | "asOf"
+    | "source"
+  >();
 
-  const rows = useMemo(() => {
+  const filtered = useMemo(() => {
     return snapshot.offers
       .map((offer) => {
         const competitor = snapshot.competitors.find((item) => item.id === offer.competitor_id);
@@ -41,6 +56,25 @@ export function CiPriceBenchmarkTab({ snapshot }: { snapshot: CiSnapshot }) {
         return true;
       });
   }, [audience, city, competitorId, config, evidence, modality, snapshot]);
+
+  const rows = useMemo(() => {
+    if (!sortKey) return filtered;
+    return sortRows(filtered, (row) => {
+      const values: Record<string, SortValue> = {
+        offer: row.offer.offer_name,
+        competitor: row.competitor?.name ?? null,
+        city: row.facility?.postal_city ?? null,
+        advertised: row.offer.regular_price,
+        monthly: row.normalized,
+        ratio: row.ratio,
+        priceScore: row.priceScore,
+        evidence: row.offer.evidence_status,
+        asOf: row.offer.as_of_date,
+        source: row.source?.url ?? null,
+      };
+      return values[sortKey] ?? null;
+    }, direction);
+  }, [filtered, sortKey, direction]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / TABLE_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
@@ -87,16 +121,16 @@ export function CiPriceBenchmarkTab({ snapshot }: { snapshot: CiSnapshot }) {
         <Table bare>
           <THead>
             <tr className="border-b border-border">
-              <Th>Offer</Th>
-              <Th>Competitor</Th>
-              <Th>City</Th>
-              <Th numeric>Advertised</Th>
-              <Th numeric>Effective monthly</Th>
-              <Th numeric>Cost ratio</Th>
-              <Th numeric>Price score</Th>
-              <Th>Evidence</Th>
-              <Th>As of</Th>
-              <Th>Source</Th>
+              <SortableTh label="Offer" column="offer" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+              <SortableTh label="Competitor" column="competitor" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+              <SortableTh label="City" column="city" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+              <SortableTh label="Advertised" column="advertised" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+              <SortableTh label="Effective monthly" column="monthly" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+              <SortableTh label="Cost ratio" column="ratio" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+              <SortableTh label="Price score" column="priceScore" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} numeric />
+              <SortableTh label="Evidence" column="evidence" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+              <SortableTh label="As of" column="asOf" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
+              <SortableTh label="Source" column="source" sortKey={sortKey} direction={direction} onSort={(column) => { toggleSort(column); setPage(1); }} />
             </tr>
           </THead>
           <tbody>
