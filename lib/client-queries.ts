@@ -69,6 +69,31 @@ async function loadMapDataUncached(): Promise<{
   return { facilities, listings, cities };
 }
 
+export async function loadCityPopulationByState(): Promise<Record<string, number>> {
+  return cachedQuery("city-population-by-state", loadCityPopulationByStateUncached);
+}
+
+async function loadCityPopulationByStateUncached(): Promise<Record<string, number>> {
+  const supabase = createClient();
+  const cities = await fetchAllRows<{
+    state_code: string;
+    population: number | null;
+  }>((from, to, withCount) =>
+    supabase
+      .from("cities")
+      .select("state_code, population", exactCount(withCount))
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
+
+  const totals: Record<string, number> = {};
+  for (const city of cities) {
+    if (city.population == null) continue;
+    totals[city.state_code] = (totals[city.state_code] ?? 0) + city.population;
+  }
+  return totals;
+}
+
 export async function loadTennisFacilities(): Promise<FacilityTableRow[]> {
   return cachedQuery("tennis-facilities", loadTennisFacilitiesUncached);
 }
