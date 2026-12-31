@@ -19,7 +19,7 @@ export function AgentRunsTable({ runs }: { runs: AgentRun[] }) {
     return (
       <EmptyState
         title="No agent runs recorded yet"
-        description="The agent_runs table is still empty. This screen monitors land searches and Census/USTA/OSM syncs."
+        description="The agent_runs table is still empty. This screen monitors land searches and Census and USTA syncs."
         hint="Agents should call POST /api/ingest/runs at the start and end of each run with Authorization: Bearer INGEST_API_KEY. The listings endpoint can also record a run with the batch."
       />
     );

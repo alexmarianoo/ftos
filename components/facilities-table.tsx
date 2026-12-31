@@ -19,7 +19,6 @@ import {
 } from "@/components/ui";
 import {
   FACILITY_SOURCE_LABELS,
-  FACILITY_SOURCES,
   US_STATES,
 } from "@/lib/constants";
 import {
@@ -78,7 +77,6 @@ export function FacilitiesTable({
 }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
-  const [source, setSource] = useState("");
   const [facilityType, setFacilityType] = useState("");
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -106,7 +104,6 @@ export function FacilitiesTable({
       const haystack = `${item.name} ${item.city ?? ""} ${item.address ?? ""}`.toLowerCase();
       if (query && !haystack.includes(query.toLowerCase())) return false;
       if (state && item.state_code !== state) return false;
-      if (source && item.source !== source) return false;
       if (facilityType === "__missing__" && item.facility_type) return false;
       if (
         facilityType &&
@@ -117,7 +114,7 @@ export function FacilitiesTable({
       }
       return true;
     });
-  }, [facilities, query, state, source, facilityType]);
+  }, [facilities, query, state, facilityType]);
 
   const sorted = useMemo(() => {
     if (!sortKey) return filtered;
@@ -178,24 +175,6 @@ export function FacilitiesTable({
               </Select>
             </Field>
           </div>
-          <div className="w-full sm:w-44">
-          <Field label="Source">
-            <Select
-              value={source}
-              onChange={(event) => {
-                setSource(event.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All</option>
-              {FACILITY_SOURCES.map((item) => (
-                <option key={item} value={item}>
-                  {FACILITY_SOURCE_LABELS[item]}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          </div>
           <div className="w-full sm:w-52">
           <Field label="Type">
             <Select
@@ -232,8 +211,8 @@ export function FacilitiesTable({
       {facilities.length === 0 ? (
         <EmptyState
           title="No tennis facilities yet"
-          description="The tennis_facilities table is empty. Data arrives from USTA and OSM syncs and manual entries."
-          hint="Run the Census/USTA/OSM sync agents or scripts. Each run should record a row in agent_runs via POST /api/ingest/runs. You can also add a facility manually."
+          description="The tennis_facilities table is empty. Data arrives from USTA syncs and manual entries."
+          hint="Run the Census and USTA sync agents or scripts. Each run should record a row in agent_runs via POST /api/ingest/runs. You can also add a facility manually."
         />
       ) : (
         <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-card">

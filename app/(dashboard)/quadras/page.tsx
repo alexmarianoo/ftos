@@ -6,7 +6,7 @@ export default function FacilitiesPage() {
     <div className="space-y-5">
       <PageHeader
         title="Tennis Courts"
-        description="Inventory of USTA, OSM, Google Places, and manual facilities, with court counts, surfaces, lights, and access."
+        description="Inventory of USTA, Google Places, and manual facilities, with court counts, surfaces, lights, and access."
       />
       <FacilitiesPageClient />
     </div>

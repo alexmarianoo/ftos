@@ -16,8 +16,6 @@ import { CI_CATEGORY_FILTERS, type CiCategoryFilter } from "@/lib/ci/types";
 import { formatNumber, toNumber } from "@/lib/format";
 import type { MapCity, MapFacility, MapListing } from "@/lib/types";
 
-type CourtSourceFilter = "all" | "usta" | "osm";
-
 const MapCanvas = dynamic(() => import("@/components/map/map-canvas"), {
   ssr: false,
   loading: () => (
@@ -36,7 +34,6 @@ export function MapPageClient() {
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
   const [minIncome, setMinIncome] = useState("");
-  const [facilitySource, setFacilitySource] = useState<CourtSourceFilter>("all");
   const [maxMonthly, setMaxMonthly] = useState("");
   const [status, setStatus] = useState("");
   const [showFacilities, setShowFacilities] = useState(true);
@@ -93,19 +90,9 @@ export function MapPageClient() {
       if (city && !(item.city ?? "").toLowerCase().includes(city.toLowerCase())) {
         return false;
       }
-      if (facilitySource !== "all" && item.source !== facilitySource) return false;
       return true;
     });
-  }, [facilities, state, city, facilitySource]);
-
-  const visibleUstaCount = useMemo(
-    () => filteredFacilities.filter((item) => item.source === "usta").length,
-    [filteredFacilities],
-  );
-  const visibleOsmCount = useMemo(
-    () => filteredFacilities.filter((item) => item.source === "osm").length,
-    [filteredFacilities],
-  );
+  }, [facilities, state, city]);
 
   const filteredListings = useMemo(() => {
     const maxPrice = toNumber(maxMonthly);
@@ -237,28 +224,6 @@ export function MapPageClient() {
             />
             Tennis Courts
           </label>
-          <div className="grid grid-cols-3 gap-1 rounded-[var(--radius-control)] border border-border bg-muted p-1">
-            {(
-              [
-                ["all", "All Sources"],
-                ["usta", "USTA Only"],
-                ["osm", "OSM Only"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={`rounded-[var(--radius-badge)] px-2 py-1.5 text-xs ${
-                  facilitySource === value
-                    ? "bg-card font-medium text-foreground"
-                    : "text-muted-foreground"
-                }`}
-                onClick={() => setFacilitySource(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -347,8 +312,6 @@ export function MapPageClient() {
 
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>Visible courts: {formatNumber(filteredFacilities.length)}</p>
-          <p>USTA courts: {formatNumber(visibleUstaCount)}</p>
-          <p>OSM courts: {formatNumber(visibleOsmCount)}</p>
           <p>Visible listings: {formatNumber(filteredListings.length)}</p>
           <p>Visible cities: {formatNumber(filteredCities.length)}</p>
         </div>
@@ -362,7 +325,6 @@ export function MapPageClient() {
           showFacilities={showFacilities}
           showListings={showListings}
           showCities={showCities}
-          courtSource={facilitySource}
           jumpTarget={jumpTarget}
           ciFacilities={filteredCiFacilities}
           showCi={showCi}

@@ -27,7 +27,7 @@ export const CI_AGENT_ROLES = [
     id: "facility_intelligence",
     name: "Facility Intelligence",
     purpose:
-      "Link physical facilities to existing USTA or OSM inventory, flag geocode gaps, and never invent coordinates.",
+      "Link physical facilities to existing USTA inventory, flag geocode gaps, and never invent coordinates.",
   },
   {
     id: "competitive_monitoring",

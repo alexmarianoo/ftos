@@ -9,7 +9,7 @@ export const DEFAULT_SCORE_SETTINGS = {
   min_population: 5000,
   population_cap: 200000,
   zero_court_underserved_score: 100,
-  include_osm_courts: true,
+  include_osm_courts: false,
   include_school_courts: true,
 } as const;
 
@@ -22,7 +22,6 @@ export type ScoreSettingsForm = {
   minPopulation: number;
   populationCap: number;
   zeroCourtUnderservedScore: number;
-  includeOsmCourts: boolean;
 };
 
 function toNumber(value: number | string | null | undefined, fallback: number) {
@@ -49,7 +48,6 @@ export function settingsToForm(settings: ScoreSettings): ScoreSettingsForm {
       settings.zero_court_underserved_score,
       100,
     ),
-    includeOsmCourts: settings.include_osm_courts ?? true,
   };
 }
 
@@ -71,7 +69,6 @@ export function formToSettings(form: ScoreSettingsForm) {
     min_population: Math.round(form.minPopulation),
     population_cap: Math.round(form.populationCap),
     zero_court_underserved_score: roundPercent(form.zeroCourtUnderservedScore),
-    include_osm_courts: form.includeOsmCourts,
     updated_at: new Date().toISOString(),
   };
 }

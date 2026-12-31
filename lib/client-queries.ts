@@ -32,7 +32,7 @@ export async function loadMapData(): Promise<{
   listings: MapListing[];
   cities: MapCity[];
 }> {
-  return cachedQuery("map-data", loadMapDataUncached);
+  return cachedQuery("map-data-visible", loadMapDataUncached);
 }
 
 async function loadMapDataUncached(): Promise<{
@@ -47,6 +47,7 @@ async function loadMapDataUncached(): Promise<{
       supabase
         .from("tennis_facilities")
         .select(MAP_FACILITY_COLUMNS, exactCount(withCount))
+        .neq("source", "osm")
         .order("id", { ascending: true })
         .range(from, to),
     ),
@@ -95,7 +96,7 @@ async function loadCityPopulationByStateUncached(): Promise<Record<string, numbe
 }
 
 export async function loadTennisFacilities(): Promise<FacilityTableRow[]> {
-  return cachedQuery("tennis-facilities", loadTennisFacilitiesUncached);
+  return cachedQuery("tennis-facilities-visible", loadTennisFacilitiesUncached);
 }
 
 async function loadTennisFacilitiesUncached(): Promise<FacilityTableRow[]> {
@@ -104,6 +105,7 @@ async function loadTennisFacilitiesUncached(): Promise<FacilityTableRow[]> {
     supabase
       .from("tennis_facilities")
       .select(FACILITY_TABLE_COLUMNS, exactCount(withCount))
+      .neq("source", "osm")
       .order("id", { ascending: true })
       .range(from, to),
   );
@@ -148,22 +150,6 @@ async function loadMarketsUncached(): Promise<MarketRow[]> {
   ]);
 
   return joinMarkets(cities, scores);
-}
-
-export type ScoreCourtSettings = {
-  include_osm_courts: boolean;
-};
-
-export async function loadScoreCourtSettings(): Promise<ScoreCourtSettings | null> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from("score_settings")
-    .select("include_osm_courts")
-    .eq("id", 1)
-    .maybeSingle();
-
-  if (error || !data) return null;
-  return data;
 }
 
 export async function loadLandListings(): Promise<ListingTableRow[]> {

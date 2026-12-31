@@ -37,7 +37,6 @@ export default function MapCanvas({
   showFacilities,
   showListings,
   showCities,
-  courtSource,
   jumpTarget,
   ciFacilities = [],
   showCi = false,
@@ -50,7 +49,6 @@ export default function MapCanvas({
   showFacilities: boolean;
   showListings: boolean;
   showCities: boolean;
-  courtSource: "all" | "usta" | "osm";
   jumpTarget: JumpTarget;
   ciFacilities?: ReturnType<typeof mapFacilities>;
   showCi?: boolean;
@@ -91,7 +89,6 @@ export default function MapCanvas({
         showFacilities={showFacilities}
         showListings={showListings}
         showCities={showCities}
-        courtSource={courtSource}
         showCi={showCi}
       />
     </div>

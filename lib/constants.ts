@@ -47,7 +47,6 @@ export const DEAL_TYPE_LABELS: Record<DealType, string> = {
 
 export const FACILITY_SOURCES: FacilitySource[] = [
   "usta",
-  "osm",
   "google_places",
   "manual",
 ];
@@ -115,18 +114,18 @@ export const US_STATES: { code: string; name: string }[] = [
 
 export const USTA_MARKER_FILL = "#1e3a8a";
 export const USTA_MARKER_STROKE = "#172554";
-export const OSM_MARKER_FILL = "#3b82f6";
-export const OSM_MARKER_STROKE = "#2563eb";
 export const LISTING_MARKER_FILL = "#16a34a";
 export const LISTING_MARKER_STROKE = "#15803d";
 export const CITY_MARKER_STROKE = "#ffffff";
 
 export function facilityColor(source: string): string {
-  return source === "usta" ? USTA_MARKER_FILL : OSM_MARKER_FILL;
+  void source;
+  return USTA_MARKER_FILL;
 }
 
 export function facilityStroke(source: string): string {
-  return source === "usta" ? USTA_MARKER_STROKE : OSM_MARKER_STROKE;
+  void source;
+  return USTA_MARKER_STROKE;
 }
 
 export const FACILITY_COURT_TIERS = [

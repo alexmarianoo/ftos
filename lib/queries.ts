@@ -38,6 +38,7 @@ export async function getMapData(): Promise<{
       supabase
         .from("tennis_facilities")
         .select(MAP_FACILITY_COLUMNS, exactCount(withCount))
+        .neq("source", "osm")
         .order("id", { ascending: true })
         .range(from, to),
     ),
@@ -83,6 +84,7 @@ export async function getTennisFacilities(): Promise<TennisFacility[]> {
     supabase
       .from("tennis_facilities")
       .select("*", exactCount(withCount))
+      .neq("source", "osm")
       .order("id", { ascending: true })
       .range(from, to),
   );
