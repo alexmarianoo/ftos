@@ -147,33 +147,38 @@ export function FacilitiesTable({
         peopleHint={searchActive ? SEARCH_POPULATION_HINT : undefined}
       />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Field label="Search">
-            <Input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Name, city…"
-            />
-          </Field>
-          <Field label="State">
-            <Select
-              value={state}
-              onChange={(event) => {
-                setState(event.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All</option>
-              {US_STATES.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.code}
-                </option>
-              ))}
-            </Select>
-          </Field>
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+          <div className="min-w-[12rem] flex-1">
+            <Field label="Search">
+              <Input
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
+                placeholder="Name, city…"
+              />
+            </Field>
+          </div>
+          <div className="w-full sm:w-28">
+            <Field label="State">
+              <Select
+                value={state}
+                onChange={(event) => {
+                  setState(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All</option>
+                {US_STATES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.code}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          <div className="w-full sm:w-44">
           <Field label="Source">
             <Select
               value={source}
@@ -190,6 +195,8 @@ export function FacilitiesTable({
               ))}
             </Select>
           </Field>
+          </div>
+          <div className="w-full sm:w-52">
           <Field label="Type">
             <Select
               value={facilityType}
@@ -209,6 +216,7 @@ export function FacilitiesTable({
               ) : null}
             </Select>
           </Field>
+          </div>
         </div>
         <Button type="button" onClick={() => setOpen(true)}>
           Add court
