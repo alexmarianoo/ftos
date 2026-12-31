@@ -124,6 +124,15 @@ export type MapFacility = Pick<
   | "longitude"
 >;
 
+export type MapCityLookup = Pick<
+  City,
+  | "name"
+  | "state_code"
+  | "state_name"
+  | "county_name"
+  | "median_household_income"
+>;
+
 export type MapListing = Pick<
   LandListing,
   | "id"

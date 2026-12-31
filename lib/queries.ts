@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   AgentRun,
   ListingTableRow,
-  MapCity,
+  MapCityLookup,
   MapFacility,
   MapListing,
   MarketRow,
@@ -17,8 +17,8 @@ const MAP_FACILITY_COLUMNS =
   "id, name, source, facility_type, address, city, state_code, court_count, indoor_courts, outdoor_courts, surface_types, has_lights, is_public, website, phone, latitude, longitude";
 const MAP_LISTING_COLUMNS =
   "id, title, source, source_url, deal_type, status, address, city, state_code, acres, sqft, monthly_price_usd, sale_price_usd, zoning, fits_courts_estimate, notes, latitude, longitude";
-const MAP_CITY_COLUMNS =
-  "id, name, state_code, state_name, county_name, population, per_capita_income, median_household_income, latitude, longitude";
+const MAP_CITY_LOOKUP_COLUMNS =
+  "name, state_code, state_name, county_name, median_household_income";
 const LISTING_TABLE_COLUMNS =
   "id, title, source, source_url, deal_type, status, address, city, state_code, acres, sqft, monthly_price_usd, sale_price_usd, zoning, fits_courts_estimate, notes, latitude, longitude, last_seen_at";
 const MARKET_CITY_COLUMNS =
@@ -29,7 +29,7 @@ const MARKET_SCORE_COLUMNS =
 export async function getMapData(): Promise<{
   facilities: MapFacility[];
   listings: MapListing[];
-  cities: MapCity[];
+  cities: MapCityLookup[];
 }> {
   const supabase = await createClient();
 
@@ -49,10 +49,10 @@ export async function getMapData(): Promise<{
         .order("id", { ascending: true })
         .range(from, to),
     ),
-    fetchAllRows<MapCity>((from, to, withCount) =>
+    fetchAllRows<MapCityLookup>((from, to, withCount) =>
       supabase
         .from("cities")
-        .select(MAP_CITY_COLUMNS, exactCount(withCount))
+        .select(MAP_CITY_LOOKUP_COLUMNS, exactCount(withCount))
         .order("id", { ascending: true })
         .range(from, to),
     ),
