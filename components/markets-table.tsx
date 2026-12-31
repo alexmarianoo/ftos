@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ExportCsvButton } from "@/components/export-csv-button";
 import { SortableTh } from "@/components/sortable-th";
 import { TotalsCards } from "@/components/totals-cards";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
 import { EmptyState, Field, Input, Select, Table, Td, Th, THead } from "@/components/ui";
 import { US_STATES } from "@/lib/constants";
+import { loadMarkets } from "@/lib/client-queries";
+import { csvFilename, downloadCsv, toCsv } from "@/lib/csv-export";
 import { formatNumber, formatUsd, toNumber } from "@/lib/format";
 import { sortRows, type SortValue } from "@/lib/table-sort";
 import { useTableSort } from "@/lib/use-table-sort";
@@ -124,6 +127,65 @@ export function MarketsTable({ markets }: { markets: MarketRow[] }) {
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <ExportCsvButton
+          onExport={async () => {
+            const rows = await loadMarkets();
+            const needle = query.trim().toLowerCase();
+            const min = toNumber(minHouseholdIncome);
+            const matching = rows.filter((row) => {
+              if (state && row.state_code !== state) return false;
+              if (needle) {
+                const city = row.name.toLowerCase();
+                const county = (row.county_name ?? "").toLowerCase();
+                if (!city.includes(needle) && !county.includes(needle)) return false;
+              }
+              if (min != null) {
+                const income = toNumber(row.median_household_income);
+                if (income == null || income < min) return false;
+              }
+              return true;
+            });
+            const ordered = sortKey
+              ? sortRows(matching, (row) => marketSortValue(row, sortKey), direction)
+              : matching;
+            downloadCsv(
+              csvFilename("markets"),
+              toCsv(
+                [
+                  "ID",
+                  "City",
+                  "State",
+                  "County",
+                  "Population",
+                  "Per capita income",
+                  "Household income",
+                  "Facilities",
+                  "Courts",
+                  "People per court",
+                  "Score",
+                ],
+                ordered.map((row) => {
+                  const score = scoreOf(row);
+                  return [
+                    row.id,
+                    row.name,
+                    row.state_code,
+                    row.county_name,
+                    row.population,
+                    row.per_capita_income,
+                    row.median_household_income,
+                    score?.total_facilities ?? null,
+                    score?.total_courts ?? null,
+                    score?.people_per_court ?? null,
+                    score?.opportunity_score ?? null,
+                  ];
+                }),
+              ),
+            );
+          }}
+        />
+      </div>
       <TotalsCards
         facilities={totals.facilities}
         courts={totals.courts}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { createManualFacility } from "@/app/actions";
+import { ExportCsvButton } from "@/components/export-csv-button";
 import { SortableTh } from "@/components/sortable-th";
 import { TotalsCards } from "@/components/totals-cards";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
@@ -27,6 +28,11 @@ import {
   SEARCH_POPULATION_HINT,
   sumCourtCounts,
 } from "@/lib/facility-totals";
+import {
+  loadCountyByCityId,
+  loadFacilitiesForExport,
+} from "@/lib/client-queries";
+import { csvFilename, downloadCsv, toCsv } from "@/lib/csv-export";
 import { formatNumber, safeHttpUrl, toNumber } from "@/lib/format";
 import { sortRows, type SortValue } from "@/lib/table-sort";
 import { useTableSort } from "@/lib/use-table-sort";
@@ -136,6 +142,70 @@ export function FacilitiesTable({
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <ExportCsvButton
+          onExport={async () => {
+            const [rows, counties] = await Promise.all([
+              loadFacilitiesForExport(),
+              loadCountyByCityId(),
+            ]);
+            const matching = rows.filter((item) => {
+              const haystack = `${item.name} ${item.city ?? ""} ${item.address ?? ""}`.toLowerCase();
+              if (query && !haystack.includes(query.toLowerCase())) return false;
+              if (state && item.state_code !== state) return false;
+              if (facilityType === "__missing__" && item.facility_type) return false;
+              if (
+                facilityType &&
+                facilityType !== "__missing__" &&
+                item.facility_type !== facilityType
+              ) {
+                return false;
+              }
+              return true;
+            });
+            const ordered = sortKey
+              ? sortRows(matching, (row) => facilitySortValue(row, sortKey), direction)
+              : matching;
+            downloadCsv(
+              csvFilename("tennis-courts"),
+              toCsv(
+                [
+                  "ID",
+                  "Facility",
+                  "Source",
+                  "Type",
+                  "City",
+                  "State",
+                  "County",
+                  "Address",
+                  "Courts",
+                  "Indoor courts",
+                  "Outdoor courts",
+                  "Surface",
+                  "Lights",
+                  "Access",
+                ],
+                ordered.map((row) => [
+                  row.id,
+                  row.name,
+                  row.source,
+                  row.facility_type,
+                  row.city,
+                  row.state_code,
+                  row.city_id ? counties[row.city_id] ?? null : null,
+                  row.address,
+                  row.court_count,
+                  row.indoor_courts,
+                  row.outdoor_courts,
+                  row.surface_types?.join(", ") || null,
+                  row.has_lights == null ? null : row.has_lights ? "Yes" : "No",
+                  row.is_public == null ? null : row.is_public ? "Public" : "Private",
+                ]),
+              ),
+            );
+          }}
+        />
+      </div>
       <TotalsCards
         facilities={filtered.length}
         courts={courts}

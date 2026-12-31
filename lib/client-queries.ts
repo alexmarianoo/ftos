@@ -95,6 +95,50 @@ async function loadCityPopulationByStateUncached(): Promise<Record<string, numbe
   return totals;
 }
 
+export type FacilityExportRow = FacilityTableRow & { city_id: string | null };
+
+export async function loadFacilitiesForExport(): Promise<FacilityExportRow[]> {
+  const supabase = createClient();
+  return fetchAllRows<FacilityExportRow>((from, to, withCount) =>
+    supabase
+      .from("tennis_facilities")
+      .select(`${FACILITY_TABLE_COLUMNS}, city_id`, exactCount(withCount))
+      .neq("source", "osm")
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
+}
+
+export type ListingExportRow = ListingTableRow & { city_id: string | null };
+
+export async function loadListingsForExport(): Promise<ListingExportRow[]> {
+  const supabase = createClient();
+  return fetchAllRows<ListingExportRow>((from, to, withCount) =>
+    supabase
+      .from("land_listings")
+      .select(`${LISTING_TABLE_COLUMNS}, city_id`, exactCount(withCount))
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
+}
+
+export async function loadCountyByCityId(): Promise<Record<string, string>> {
+  const supabase = createClient();
+  const cities = await fetchAllRows<{ id: string; county_name: string | null }>(
+    (from, to, withCount) =>
+      supabase
+        .from("cities")
+        .select("id, county_name", exactCount(withCount))
+        .order("id", { ascending: true })
+        .range(from, to),
+  );
+  return Object.fromEntries(
+    cities
+      .filter((city) => city.county_name)
+      .map((city) => [city.id, city.county_name as string]),
+  );
+}
+
 export async function loadTennisFacilities(): Promise<FacilityTableRow[]> {
   return cachedQuery("tennis-facilities-visible", loadTennisFacilitiesUncached);
 }
