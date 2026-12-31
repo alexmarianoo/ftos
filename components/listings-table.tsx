@@ -38,6 +38,12 @@ import {
   toNumber,
 } from "@/lib/format";
 import { CiLandAnalysisPanel } from "@/components/ci/ci-land-analysis-panel";
+import { ExportCsvButton } from "@/components/export-csv-button";
+import {
+  loadCountyByCityId,
+  loadListingsForExport,
+} from "@/lib/client-queries";
+import { csvFilename, downloadCsv, toCsv } from "@/lib/csv-export";
 import { SortableTh } from "@/components/sortable-th";
 import { sortRows, type SortValue } from "@/lib/table-sort";
 import { useTableSort } from "@/lib/use-table-sort";
@@ -111,6 +117,64 @@ export function ListingsTable({ listings }: { listings: ListingTableRow[] }) {
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <ExportCsvButton
+          onExport={async () => {
+            const [rows, counties] = await Promise.all([
+              loadListingsForExport(),
+              loadCountyByCityId(),
+            ]);
+            const matching = rows.filter((item) => {
+              const haystack = `${item.title} ${item.city} ${item.address ?? ""} ${item.source}`.toLowerCase();
+              if (query && !haystack.includes(query.toLowerCase())) return false;
+              if (state && item.state_code !== state) return false;
+              if (status && item.status !== status) return false;
+              if (dealType && item.deal_type !== dealType) return false;
+              return true;
+            });
+            const ordered = sortKey
+              ? sortRows(matching, (row) => listingSortValue(row, sortKey), direction)
+              : matching;
+            downloadCsv(
+              csvFilename("land-listings"),
+              toCsv(
+                [
+                  "ID",
+                  "Listing",
+                  "Source",
+                  "City",
+                  "State",
+                  "County",
+                  "Address",
+                  "Acres",
+                  "Sq ft",
+                  "Monthly price USD",
+                  "Sale price USD",
+                  "Status",
+                  "Notes",
+                  "Seen",
+                ],
+                ordered.map((row) => [
+                  row.id,
+                  row.title,
+                  row.source,
+                  row.city,
+                  row.state_code,
+                  row.city_id ? counties[row.city_id] ?? null : null,
+                  row.address,
+                  row.acres,
+                  row.sqft,
+                  row.monthly_price_usd,
+                  row.sale_price_usd,
+                  row.status,
+                  row.notes,
+                  row.last_seen_at,
+                ]),
+              ),
+            );
+          }}
+        />
+      </div>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
           <div className="min-w-[12rem] flex-1">
