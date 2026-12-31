@@ -76,7 +76,6 @@ export function ScoreSetupForm({
           min_population: settings.min_population,
           population_cap: settings.population_cap,
           zero_court_underserved_score: settings.zero_court_underserved_score,
-          include_osm_courts: settings.include_osm_courts,
           updated_at: settings.updated_at,
         })
         .eq("id", 1);
@@ -191,30 +190,6 @@ export function ScoreSetupForm({
 
       <section className="rounded-[var(--radius-card)] border border-border bg-card p-5">
         <h2 className="text-base font-semibold text-foreground">
-          Court supply / underserved
-        </h2>
-            <label className="mt-4 flex items-start gap-3 rounded-[var(--radius-card)] border border-border bg-muted p-4">
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={form.includeOsmCourts}
-            onChange={(event) => update("includeOsmCourts", event.target.checked)}
-          />
-          <span>
-            <span className="block text-sm font-medium text-foreground">
-              Include OpenStreetMap (OSM) courts in score calculation
-            </span>
-            <span className="mt-1 block text-sm text-muted-foreground">
-              When this is off, court supply (total courts, people per court,
-              and the Underserved score) uses USTA courts only. When it is on,
-              the score uses deduplicated USTA + OSM courts.
-            </span>
-          </span>
-        </label>
-      </section>
-
-      <section className="rounded-[var(--radius-card)] border border-border bg-card p-5">
-        <h2 className="text-base font-semibold text-foreground">
           Eligibility and scaling
         </h2>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -272,11 +247,8 @@ export function ScoreSetupForm({
             percentiles using the income mix above.
           </li>
           <li>
-            Underserved score ranks people per court using{" "}
-            {form.includeOsmCourts
-              ? "USTA + OSM (deduplicated within 150m)"
-              : "USTA only"}
-            . Cities with zero courts receive the zero-court underserved score.
+            Underserved score ranks people per court using USTA courts. Cities
+            with zero courts receive the zero-court underserved score.
           </li>
           <li>
             Population score scales logarithmically from the minimum population
@@ -298,8 +270,7 @@ export function ScoreSetupForm({
           {formatPercent(45)}, underserved {formatPercent(30)}, population{" "}
           {formatPercent(25)}, land listings {formatPercent(0)}, per capita
           income {formatPercent(60)}, minimum population {formatNumber(5000)},
-          cap {formatNumber(200000)}, zero-court score {formatNumber(100)}, and
-          OSM courts included.
+          cap {formatNumber(200000)}, and zero-court score {formatNumber(100)}.
         </p>
       </section>
 

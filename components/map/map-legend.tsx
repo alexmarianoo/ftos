@@ -5,8 +5,6 @@ import {
   FACILITY_COURT_TIERS,
   LISTING_MARKER_FILL,
   LISTING_MARKER_STROKE,
-  OSM_MARKER_FILL,
-  OSM_MARKER_STROKE,
   USTA_MARKER_FILL,
   USTA_MARKER_STROKE,
   incomeColor,
@@ -16,38 +14,24 @@ export function MapLegend({
   showFacilities,
   showListings,
   showCities,
-  courtSource,
   showCi = false,
 }: {
   showFacilities: boolean;
   showListings: boolean;
   showCities: boolean;
-  courtSource: "all" | "usta" | "osm";
   showCi?: boolean;
 }) {
   if (!showFacilities && !showListings && !showCities && !showCi) return null;
-
-  const scaleFill =
-    courtSource === "osm" ? OSM_MARKER_FILL : USTA_MARKER_FILL;
-  const scaleStroke =
-    courtSource === "osm" ? OSM_MARKER_STROKE : USTA_MARKER_STROKE;
 
   return (
     <div className="pointer-events-none absolute bottom-4 left-4 z-[500] max-h-[70vh] overflow-y-auto rounded-[var(--radius-card)] border border-border bg-card p-3 text-xs text-foreground">
       <p className="mb-2 font-medium text-muted-foreground">Legend</p>
       <ul className="space-y-1.5">
-        {showFacilities && courtSource !== "osm" ? (
+        {showFacilities ? (
           <LegendItem
             fill={USTA_MARKER_FILL}
             stroke={USTA_MARKER_STROKE}
             label="Tennis Courts (USTA)"
-          />
-        ) : null}
-        {showFacilities && courtSource !== "usta" ? (
-          <LegendItem
-            fill={OSM_MARKER_FILL}
-            stroke={OSM_MARKER_STROKE}
-            label="Tennis Courts (OSM)"
           />
         ) : null}
         {showFacilities ? (
@@ -64,8 +48,8 @@ export function MapLegend({
                       style={{
                         width: tier.radius * 2,
                         height: tier.radius * 2,
-                        backgroundColor: scaleFill,
-                        borderColor: scaleStroke,
+                        backgroundColor: USTA_MARKER_FILL,
+                        borderColor: USTA_MARKER_STROKE,
                       }}
                     />
                   </span>

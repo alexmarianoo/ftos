@@ -10,7 +10,7 @@ export default async function AgentsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Agents"
-        description="Monitor automated runs for land search and Census, USTA, and OSM syncs."
+        description="Monitor automated runs for land search and Census and USTA syncs."
       />
       <AgentRunsTable runs={runs} />
       <section className="space-y-3">

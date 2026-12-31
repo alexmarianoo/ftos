@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { SortableTh } from "@/components/sortable-th";
 import { TotalsCards } from "@/components/totals-cards";
 import { TABLE_PAGE_SIZE, TablePager } from "@/components/table-pager";
-import { Badge, EmptyState, Field, Input, Select, Table, Td, Th, THead } from "@/components/ui";
+import { EmptyState, Field, Input, Select, Table, Td, Th, THead } from "@/components/ui";
 import { US_STATES } from "@/lib/constants";
 import { formatNumber, formatUsd, toNumber } from "@/lib/format";
 import { sortRows, type SortValue } from "@/lib/table-sort";
@@ -50,18 +50,7 @@ function marketSortValue(row: MarketRow, key: MarketSortKey): SortValue {
   }
 }
 
-function courtSourceLabel(includeOsmCourts: boolean | null) {
-  if (includeOsmCourts == null) return "Court source unavailable";
-  return includeOsmCourts ? "USTA + OSM (deduplicated)" : "USTA only";
-}
-
-export function MarketsTable({
-  markets,
-  includeOsmCourts,
-}: {
-  markets: MarketRow[];
-  includeOsmCourts: boolean | null;
-}) {
+export function MarketsTable({ markets }: { markets: MarketRow[] }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [minHouseholdIncome, setMinHouseholdIncome] = useState("");
@@ -140,15 +129,6 @@ export function MarketsTable({
         courts={totals.courts}
         peoplePerCourt={totals.peoplePerCourt}
       />
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={includeOsmCourts ? "info" : "neutral"}>
-          {courtSourceLabel(includeOsmCourts)}
-        </Badge>
-        <p className="text-sm text-muted-foreground">
-          Court counts and opportunity scores use this source. School courts are included.
-        </p>
-      </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
         <div className="min-w-[12rem] flex-1">
