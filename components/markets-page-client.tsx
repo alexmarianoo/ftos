@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MarketsTable } from "@/components/markets-table";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Badge } from "@/components/ui";
 import { hasApprovedAccess, NOT_APPROVED_MESSAGE } from "@/lib/approved-access";
 import {
@@ -12,6 +13,7 @@ import {
   type UstaSchoolFacility,
 } from "@/lib/client-queries";
 import { loadMappedCompetitorCountsByCity } from "@/lib/ci/client-queries";
+import { invalidateQueryCache } from "@/lib/query-cache";
 import { createClient } from "@/lib/supabase/client";
 import type { MarketRow } from "@/lib/types";
 
@@ -38,6 +40,8 @@ export function MarketsPageClient() {
   >({});
 
   async function refreshMarkets() {
+    invalidateQueryCache("markets");
+    invalidateQueryCache("usta-school-facilities");
     const [rows, settings, schools, mapped] = await Promise.all([
       loadMarkets(),
       loadScoreCourtSettings(),
@@ -127,7 +131,7 @@ export function MarketsPageClient() {
     return <p className="text-sm text-error-fg">{error}</p>;
   }
   if (!markets) {
-    return <p className="text-sm text-muted-foreground">Loading markets…</p>;
+    return <PageSkeleton label="Loading markets…" />;
   }
 
   const schoolOn = includeSchoolCourts === true;

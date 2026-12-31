@@ -8,9 +8,9 @@ import { downloadTextFile, toCsv } from "@/lib/ci/export";
 import { formatScore } from "@/lib/ci/format";
 import type { CiSnapshot } from "@/lib/ci/types";
 import { formatNumber, formatUsdPrecise } from "@/lib/format";
-import type { LandListing } from "@/lib/types";
+import type { ListingTableRow } from "@/lib/types";
 
-export function CiLandAnalysisPanel({ listing }: { listing: LandListing }) {
+export function CiLandAnalysisPanel({ listing }: { listing: ListingTableRow }) {
   const [snapshot, setSnapshot] = useState<CiSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [radius, setRadius] = useState(3);

@@ -6,9 +6,9 @@ import { EmptyState, Field, Input, Select, Table, Td, Th, THead } from "@/compon
 import { US_STATES } from "@/lib/constants";
 import type { UstaSchoolFacility } from "@/lib/client-queries";
 import { formatNumber, formatUsd, toNumber } from "@/lib/format";
-import type { MarketRow, MarketScore } from "@/lib/types";
+import type { MarketRow, MarketScoreSummary } from "@/lib/types";
 
-function scoreOf(row: MarketRow): MarketScore | null {
+function scoreOf(row: MarketRow): MarketScoreSummary | null {
   if (!row.market_scores) return null;
   return Array.isArray(row.market_scores)
     ? (row.market_scores[0] ?? null)

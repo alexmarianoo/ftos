@@ -1,8 +1,13 @@
-import { fetchAllRows } from "@/lib/paginate";
+import { exactCount, fetchAllRows } from "@/lib/paginate";
+import { cachedQuery } from "@/lib/query-cache";
 import { createClient } from "@/lib/supabase/client";
 import type { CiSnapshot } from "@/lib/ci/types";
 
 export async function loadCiSnapshot(): Promise<CiSnapshot> {
+  return cachedQuery("ci-snapshot", loadCiSnapshotUncached);
+}
+
+async function loadCiSnapshotUncached(): Promise<CiSnapshot> {
   const supabase = createClient();
 
   const [
@@ -19,67 +24,67 @@ export async function loadCiSnapshot(): Promise<CiSnapshot> {
     scoreModels,
     reviewTasks,
   ] = await Promise.all([
-    fetchAllRows((from, to) =>
-      supabase.from("ci_sources").select("*", { count: "exact" }).order("id").range(from, to),
+    fetchAllRows((from, to, withCount) =>
+      supabase.from("ci_sources").select("*", exactCount(withCount)).order("id").range(from, to),
     ),
-    fetchAllRows((from, to) =>
-      supabase.from("ci_competitors").select("*", { count: "exact" }).order("id").range(from, to),
+    fetchAllRows((from, to, withCount) =>
+      supabase.from("ci_competitors").select("*", exactCount(withCount)).order("id").range(from, to),
     ),
-    fetchAllRows((from, to) =>
+    fetchAllRows((from, to, withCount) =>
       supabase
         .from("ci_competitor_aliases")
-        .select("*", { count: "exact" })
+        .select("*", exactCount(withCount))
         .order("id")
         .range(from, to),
     ),
-    fetchAllRows((from, to) =>
-      supabase.from("ci_facilities").select("*", { count: "exact" }).order("id").range(from, to),
+    fetchAllRows((from, to, withCount) =>
+      supabase.from("ci_facilities").select("*", exactCount(withCount)).order("id").range(from, to),
     ),
-    fetchAllRows((from, to) =>
+    fetchAllRows((from, to, withCount) =>
       supabase
         .from("ci_operator_facilities")
-        .select("*", { count: "exact" })
+        .select("*", exactCount(withCount))
         .order("id")
         .range(from, to),
     ),
-    fetchAllRows((from, to) =>
-      supabase.from("ci_programs").select("*", { count: "exact" }).order("id").range(from, to),
+    fetchAllRows((from, to, withCount) =>
+      supabase.from("ci_programs").select("*", exactCount(withCount)).order("id").range(from, to),
     ),
-    fetchAllRows((from, to) =>
+    fetchAllRows((from, to, withCount) =>
       supabase
         .from("ci_program_schedules")
-        .select("*", { count: "exact" })
+        .select("*", exactCount(withCount))
         .order("id")
         .range(from, to),
     ),
-    fetchAllRows((from, to) =>
+    fetchAllRows((from, to, withCount) =>
       supabase
         .from("ci_pricing_offers")
-        .select("*", { count: "exact" })
+        .select("*", exactCount(withCount))
         .order("id")
         .range(from, to),
     ),
-    fetchAllRows((from, to) =>
-      supabase.from("ci_memberships").select("*", { count: "exact" }).order("id").range(from, to),
+    fetchAllRows((from, to, withCount) =>
+      supabase.from("ci_memberships").select("*", exactCount(withCount)).order("id").range(from, to),
     ),
-    fetchAllRows((from, to) =>
+    fetchAllRows((from, to, withCount) =>
       supabase
         .from("ci_claims_evidence")
-        .select("*", { count: "exact" })
+        .select("*", exactCount(withCount))
         .order("id")
         .range(from, to),
     ),
-    fetchAllRows((from, to) =>
+    fetchAllRows((from, to, withCount) =>
       supabase
         .from("ci_score_models")
-        .select("*", { count: "exact" })
+        .select("*", exactCount(withCount))
         .order("version", { ascending: false })
         .range(from, to),
     ),
-    fetchAllRows((from, to) =>
+    fetchAllRows((from, to, withCount) =>
       supabase
         .from("ci_review_tasks")
-        .select("*", { count: "exact" })
+        .select("*", exactCount(withCount))
         .order("created_at", { ascending: false })
         .range(from, to),
     ),
@@ -104,19 +109,25 @@ export async function loadCiSnapshot(): Promise<CiSnapshot> {
 export async function loadMappedCompetitorCountsByCity(): Promise<
   Record<string, number>
 > {
+  return cachedQuery("ci-competitor-counts", loadMappedCompetitorCountsByCityUncached);
+}
+
+async function loadMappedCompetitorCountsByCityUncached(): Promise<
+  Record<string, number>
+> {
   const supabase = createClient();
   const [facilities, links] = await Promise.all([
-    fetchAllRows<{ id: string; city_id: string | null }>((from, to) =>
+    fetchAllRows<{ id: string; city_id: string | null }>((from, to, withCount) =>
       supabase
         .from("ci_facilities")
-        .select("id, city_id", { count: "exact" })
+        .select("id, city_id", exactCount(withCount))
         .order("id")
         .range(from, to),
     ),
-    fetchAllRows<{ competitor_id: string; facility_id: string }>((from, to) =>
+    fetchAllRows<{ competitor_id: string; facility_id: string }>((from, to, withCount) =>
       supabase
         .from("ci_operator_facilities")
-        .select("competitor_id, facility_id", { count: "exact" })
+        .select("competitor_id, facility_id", exactCount(withCount))
         .order("id")
         .range(from, to),
     ),

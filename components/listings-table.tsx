@@ -39,7 +39,7 @@ import {
   toNumber,
 } from "@/lib/format";
 import { CiLandAnalysisPanel } from "@/components/ci/ci-land-analysis-panel";
-import type { DealType, LandListing, ListingStatus } from "@/lib/types";
+import type { DealType, ListingStatus, ListingTableRow } from "@/lib/types";
 
 const STATUS_TONES: Record<ListingStatus, BadgeTone> = {
   active: "success",
@@ -49,13 +49,13 @@ const STATUS_TONES: Record<ListingStatus, BadgeTone> = {
   archived: "neutral",
 };
 
-export function ListingsTable({ listings }: { listings: LandListing[] }) {
+export function ListingsTable({ listings }: { listings: ListingTableRow[] }) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [status, setStatus] = useState("");
   const [dealType, setDealType] = useState("");
   const [open, setOpen] = useState(false);
-  const [detail, setDetail] = useState<LandListing | null>(null);
+  const [detail, setDetail] = useState<ListingTableRow | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -197,7 +197,7 @@ function ListingRow({
   onNotes,
   onOpen,
 }: {
-  listing: LandListing;
+  listing: ListingTableRow;
   pending: boolean;
   onStatus: (status: ListingStatus) => void;
   onNotes: (notes: string) => void;
