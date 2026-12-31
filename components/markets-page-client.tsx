@@ -12,7 +12,6 @@ import {
   loadUstaSchoolFacilities,
   type UstaSchoolFacility,
 } from "@/lib/client-queries";
-import { loadMappedCompetitorCountsByCity } from "@/lib/ci/client-queries";
 import { invalidateQueryCache } from "@/lib/query-cache";
 import { createClient } from "@/lib/supabase/client";
 import type { MarketRow } from "@/lib/types";
@@ -35,24 +34,19 @@ export function MarketsPageClient() {
   const [error, setError] = useState<string | null>(null);
   const [toggleError, setToggleError] = useState<string | null>(null);
   const [recalculating, setRecalculating] = useState(false);
-  const [mappedCompetitorsByCity, setMappedCompetitorsByCity] = useState<
-    Record<string, number>
-  >({});
 
   async function refreshMarkets() {
     invalidateQueryCache("markets");
     invalidateQueryCache("usta-school-facilities");
-    const [rows, settings, schools, mapped] = await Promise.all([
+    const [rows, settings, schools] = await Promise.all([
       loadMarkets(),
       loadScoreCourtSettings(),
       loadUstaSchoolFacilities(),
-      loadMappedCompetitorCountsByCity(),
     ]);
     setMarkets(rows);
     setSchoolFacilities(schools);
     setIncludeOsmCourts(settings?.include_osm_courts ?? null);
     setIncludeSchoolCourts(settings?.include_school_courts ?? null);
-    setMappedCompetitorsByCity(mapped);
   }
 
   useEffect(() => {
@@ -61,15 +55,13 @@ export function MarketsPageClient() {
       loadMarkets(),
       loadScoreCourtSettings(),
       loadUstaSchoolFacilities(),
-      loadMappedCompetitorCountsByCity(),
     ])
-      .then(([rows, settings, schools, mapped]) => {
+      .then(([rows, settings, schools]) => {
         if (cancelled) return;
         setMarkets(rows);
         setSchoolFacilities(schools);
         setIncludeOsmCourts(settings?.include_osm_courts ?? null);
         setIncludeSchoolCourts(settings?.include_school_courts ?? null);
-        setMappedCompetitorsByCity(mapped);
       })
       .catch((caught: unknown) => {
         if (!cancelled) {
@@ -194,11 +186,7 @@ export function MarketsPageClient() {
         </p>
       ) : null}
 
-      <MarketsTable
-        markets={markets}
-        schoolFacilities={schoolFacilities}
-        mappedCompetitorsByCity={mappedCompetitorsByCity}
-      />
+      <MarketsTable markets={markets} schoolFacilities={schoolFacilities} />
     </div>
   );
 }
